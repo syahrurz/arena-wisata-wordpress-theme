@@ -1,0 +1,42 @@
+<?php
+/**
+ * Fresh Consultant: setup tema.
+ *
+ * @package FreshConsultant
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'FC_VERSION', '2.0.0' );
+define( 'FC_URI', get_template_directory_uri() );
+
+/** Fitur dasar yang didaftarkan ke WordPress. */
+add_action( 'after_setup_theme', function () {
+	load_theme_textdomain( 'fresh-consultant', get_template_directory() . '/languages' );
+
+	add_theme_support( 'title-tag' );          // WordPress yang mengatur <title>.
+	add_theme_support( 'post-thumbnails' );    // Gambar unggulan untuk pelatihan.
+	add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script' ) );
+	add_theme_support( 'custom-logo', array( 'height' => 72, 'width' => 134, 'flex-width' => true ) );
+	add_theme_support( 'responsive-embeds' );
+
+	register_nav_menus( array(
+		'primary' => __( 'Menu Utama', 'fresh-consultant' ),
+		'footer'  => __( 'Menu Footer', 'fresh-consultant' ),
+	) );
+} );
+
+/** Font dari desain (Montserrat untuk judul, Inter untuk teks) dan stylesheet tema. */
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style( 'fc-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap', array(), null );
+	wp_enqueue_style( 'fc-style', get_stylesheet_uri(), array( 'fc-fonts' ), FC_VERSION );
+} );
+
+/** Sambungkan lebih awal ke server Google Fonts supaya font cepat termuat. */
+add_filter( 'wp_resource_hints', function ( $urls, $relation ) {
+	if ( 'preconnect' === $relation ) {
+		$urls[] = 'https://fonts.googleapis.com';
+		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' );
+	}
+	return $urls;
+}, 10, 2 );

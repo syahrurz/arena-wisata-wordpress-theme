@@ -1,0 +1,10 @@
+# OS dan editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Dependensi dan log (tidak dipakai tema, jaga-jaga)
+node_modules/
+*.log

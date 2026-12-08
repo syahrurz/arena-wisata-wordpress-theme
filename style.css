@@ -1,0 +1,42 @@
+/*
+Theme Name: Fresh Consultant
+Theme URI: https://github.com/syahrurz/fresh-consultant-theme
+Author: syahrurz
+Description: Tema WordPress untuk program pelatihan Fresh Consultant (tes Fullstack Website Developer PT Arena Wisata Mandiri). Daftar pelatihan dengan filter, halaman detail, dan form pendaftaran multi-langkah.
+Version: 2.0.0
+Requires at least: 6.3
+Tested up to: 7.1
+Requires PHP: 7.4
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: fresh-consultant
+*/
+
+/* Desain diisi di Step 4. Untuk sekarang hanya dasar yang aman untuk semua halaman. */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body { margin: 0; }
+
+img { max-width: 100%; height: auto; }
+
+/* Link "Langsung ke konten" untuk pengguna keyboard: tersembunyi sampai difokuskan. */
+.skip-link {
+	position: absolute;
+	left: 8px;
+	top: -100px;
+	z-index: 100;
+	padding: 8px 16px;
+	background: #fff;
+}
+.skip-link:focus { top: 8px; }
+
+.screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
