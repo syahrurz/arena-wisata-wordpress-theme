@@ -175,7 +175,7 @@ select.input { appearance: none; padding-right: 44px; cursor: pointer; }
 
 .filters { padding-top: 110px; }
 .filters__search { position: relative; display: flex; gap: 16px; }
-.filters__search > svg { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text); pointer-events: none; }
+.filters__search > svg { position: absolute; left: 18px; top: 24px; transform: translateY(-50%); color: var(--text); pointer-events: none; }
 .filters__search input {
 	flex: 1; min-width: 0; height: 48px; padding: 0 16px 0 52px;
 	border: 1px solid var(--line); border-radius: 999px; font-size: 15px;
@@ -383,3 +383,142 @@ select.input { appearance: none; padding-right: 44px; cursor: pointer; }
 .socials { display: flex; gap: 16px; }
 .socials a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--blue); }
 .site-footer :focus-visible { outline-color: #8ea6dd; }
+
+/* ==========================================================================
+   10. Responsive
+   Desain hanya versi desktop 1440px. Di layar lebih kecil tata letak yang sama
+   disusun ulang: kolom berkurang, lalu menumpuk satu kolom di ponsel.
+   ========================================================================== */
+
+/* Laptop kecil */
+@media (max-width: 1200px) {
+	.site-header__inner { gap: 32px; }
+	.main-nav .menu { gap: 28px; }
+	.header-actions { gap: 16px; }
+	.card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.detail-hero__inner { grid-template-columns: minmax(0, 1fr) 420px; }
+	.detail-layout { grid-template-columns: minmax(0, 1fr) 360px; }
+}
+
+/* Tablet: menu utama pindah ke panel yang dibuka tombol menu (tombolnya dihidupkan di Step 6). */
+@media (max-width: 1100px) {
+	:root { --header-h: 80px; }
+	.logo img, .custom-logo { width: 104px; }
+	.site-header__inner { justify-content: space-between; }
+	.nav-toggle { display: inline-grid; width: 40px; height: 40px; }
+	.search-toggle { width: 40px; height: 40px; }
+
+	.main-nav {
+		display: none; position: fixed; inset: var(--header-h) 0 0; z-index: 40;
+		padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
+		background: #fff; overflow-y: auto; overscroll-behavior: contain;
+	}
+	.nav-open .main-nav { display: block; }
+	.nav-open { overflow: hidden; }
+	.main-nav .menu { flex-direction: column; align-items: stretch; gap: 0; }
+	.main-nav .menu > li { flex-wrap: wrap; justify-content: space-between; border-bottom: 1px solid var(--line); }
+	.main-nav .menu > li > a { padding: 18px 0; font-size: 18px; }
+	.submenu-toggle { width: 44px; height: 44px; }
+	.main-nav .sub-menu { position: static; width: 100%; min-width: 0; padding: 0 0 12px 12px; border: 0; box-shadow: none; }
+	/* Di layar sentuh submenu dibuka lewat tombol panah, bukan hover. */
+	.menu-item-has-children:hover > .sub-menu { display: none; }
+	.menu-item-has-children.is-open > .sub-menu { display: block; }
+	.has-hero .main-nav .menu > li > a,
+	.has-hero .main-nav .menu > li > .submenu-toggle { color: var(--ink); }
+	/* Saat panel menu terbuka di halaman ber-hero, header ikut putih agar menyatu dengan panel. */
+	.has-hero.nav-open .site-header { background: #fff; }
+	.has-hero.nav-open .site-header .logo--white { display: none; }
+	.has-hero.nav-open .site-header .logo--color { display: block; }
+	.has-hero.nav-open .header-actions .icon-btn { color: var(--ink); border-color: var(--line); }
+
+	.hero { min-height: 560px; }
+	.hero__content { padding-top: 120px; }
+	.filters { padding-top: 72px; }
+	.programs, .programs + .programs { padding: 72px 0 80px; }
+	.pagination { margin-top: 56px; }
+
+	.footer-grid { grid-template-columns: 1fr 1fr; }
+	.footer-brand { grid-column: 1 / -1; }
+	.footer-title { margin-top: 0; }
+	.footer-bottom { margin-top: 64px; }
+}
+
+/* Tablet potret: halaman detail dan pendaftaran menjadi satu kolom. */
+@media (max-width: 900px) {
+	.detail-hero { padding-top: 48px; }
+	.detail-hero__inner, .detail-layout { grid-template-columns: minmax(0, 1fr); }
+	.detail-hero__media { order: -1; }
+	.detail-layout { padding: 48px 0; gap: 48px; }
+	.info-strip__list li { flex: 1 1 33%; min-width: 0; padding: 20px 12px; font-size: 14px; }
+	.related { padding: 64px 0 72px; }
+
+	.register { padding: 64px 0 88px; }
+	.register__card { grid-template-columns: minmax(0, 1fr); }
+	/* Panel biru jadi pita di atas form: teks di kiri, foto kecil di kanan. */
+	.register__aside { display: grid; grid-template-columns: minmax(0, 1fr) 160px; align-items: end; min-height: 0; padding: 24px 24px 0; }
+	.register__title, .register__lead { grid-column: 1; }
+	.register__lead { padding-bottom: 24px; }
+	.register__title { font-size: 26px; line-height: 1.25; }
+	.register__img { grid-column: 2; grid-row: 1 / span 2; width: calc(100% + 24px); margin: 0 -24px 0 0; }
+}
+
+/* Ponsel */
+@media (max-width: 720px) {
+	.container { width: min(1280px, 100% - 40px); }
+	.header-cta { display: none; } /* Kontak tetap bisa dijangkau lewat footer. */
+
+	.hero { min-height: 480px; }
+	.hero__eyebrow { font-size: 16px; }
+	.hero__title { padding-left: 22px; font-size: 26px; }
+	.hero__title::before { width: 8px; }
+	.filters { padding-top: 40px; }
+	.filters__search { flex-direction: column; gap: 12px; }
+	.filters__search input { flex: none; } /* flex:1 di kolom vertikal membuat input mengecil. */
+	/* Pilihan filter digeser ke samping, bukan bertumpuk beberapa baris. */
+	.filters__selects { flex-wrap: nowrap; overflow-x: auto; margin: 16px -20px 0; padding: 2px 20px 8px; scrollbar-width: none; }
+	.filters__selects::-webkit-scrollbar { display: none; }
+	.pill-select { flex: none; }
+	.programs, .programs + .programs { padding: 56px 0 64px; }
+	.section-title { margin-bottom: 24px; font-size: 26px; }
+	.card-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+	.pagination { flex-wrap: wrap; margin-top: 40px; }
+	.page-numbers { min-width: 36px; height: 36px; }
+
+	.detail-hero__title { font-size: 26px; }
+	.detail-hero__badge { margin: 20px 0; font-size: 14px; }
+	.detail-hero .btn { width: 100%; }
+	.detail-section__title { margin-bottom: 20px; font-size: 24px; }
+	.detail-section + .detail-section { margin-top: 40px; }
+	.accordion__trigger { padding: 16px; }
+	.accordion .check-list { padding-inline: 16px; }
+	.check-list--boxed { padding-inline: 16px; }
+	.quick-form { padding: 20px; }
+	/* Tabel jadwal berubah jadi kartu bertumpuk; judul kolom diambil dari data-label. */
+	.schedule thead { display: none; }
+	.schedule, .schedule tbody, .schedule tr, .schedule td { display: block; }
+	.schedule { margin-top: 0; border-spacing: 0; }
+	.schedule tr { padding: 8px 16px; border: 1px solid var(--line); border-radius: 12px; }
+	.schedule tr + tr { margin-top: 12px; }
+	.schedule td,
+	.schedule td:first-child,
+	.schedule td:last-child { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border: 0; border-radius: 0; text-align: right; }
+	.schedule td::before { content: attr(data-label); color: var(--muted); font-weight: 400; text-align: left; }
+
+	.register { padding: 40px 0 64px; }
+	.register__aside { grid-template-columns: minmax(0, 1fr) 112px; }
+	.register__title { font-size: 22px; }
+	.register__lead { font-size: 15px; }
+	.register__form { padding: 32px 20px; }
+	.register__heading { font-size: 20px; }
+	.stepper__meta { gap: 12px; }
+	.field-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+	.register__actions .btn { flex: 1; }
+
+	.page-wrap { padding: 56px 0 72px; }
+	.page-title { font-size: 28px; }
+
+	.site-footer { padding-top: 56px; }
+	.footer-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+	.footer-badges { flex-wrap: wrap; gap: 24px; }
+	.footer-bottom { flex-direction: column-reverse; align-items: flex-start; margin-top: 48px; padding: 32px 0 36px; }
+}
