@@ -19,19 +19,27 @@ $a = wp_parse_args( $args, array(
 ) );
 
 $fc_id     = isset( $a['id'] ) ? $a['id'] : 'f-' . $a['name'];
+// Panjang minimal/maksimal diambil dari aturan yang sama dengan validasi server.
+$fc_rules = fc_form_fields();
+$fc_rule  = isset( $fc_rules[ $a['name'] ] ) ? $fc_rules[ $a['name'] ] : array( '', $a['type'], 0 );
+$fc_limit = in_array( $a['type'], array( 'select', 'date', 'number' ), true ) ? '' : sprintf( ' maxlength="%d"%s', fc_field_maxlength( $fc_rule[1] ), $fc_rule[2] ? sprintf( ' minlength="%d"', $fc_rule[2] ) : '' );
 $fc_error  = $fc_id . '-error';
 $fc_common = sprintf(
-	'id="%1$s" name="%2$s" class="input" aria-describedby="%3$s"%4$s',
+	'id="%1$s" name="%2$s" class="input" aria-describedby="%3$s" data-label="%4$s" data-rule="%5$s"%6$s%7$s',
 	esc_attr( $fc_id ),
 	esc_attr( $a['name'] ),
 	esc_attr( $fc_error ),
-	$a['required'] ? ' required aria-required="true"' : ''
+	esc_attr( $a['label'] ),
+	esc_attr( $fc_rule[1] ),
+	$a['required'] ? ' required' : '',
+	$fc_limit
 );
 // Keyboard yang pas di HP untuk tiap jenis isian.
 $fc_extra = array(
 	'email'  => ' inputmode="email" spellcheck="false" autocapitalize="off"',
 	'tel'    => ' inputmode="tel"',
 	'number' => ' inputmode="numeric" min="1" max="1000"',
+	'date'   => ' min="' . esc_attr( wp_date( 'Y-m-d' ) ) . '"', // Tanggal yang sudah lewat tidak bisa dipilih.
 );
 ?>
 <div class="field <?php echo esc_attr( $a['class'] ); ?>">

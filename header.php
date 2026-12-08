@@ -41,7 +41,8 @@
 			</button>
 			<a class="btn btn--primary header-cta" href="#kontak"><?php esc_html_e( 'Hubungi Kami', 'fresh-consultant' ); ?></a>
 			<button type="button" class="icon-btn nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="<?php esc_attr_e( 'Buka menu', 'fresh-consultant' ); ?>">
-				<?php echo fc_icon( 'menu', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<span class="nav-toggle__open"><?php echo fc_icon( 'menu', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+				<span class="nav-toggle__close"><?php echo fc_icon( 'close', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 			</button>
 		</div>
 	</div>

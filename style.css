@@ -268,9 +268,9 @@ select.input { appearance: none; padding-right: 44px; cursor: pointer; }
 .tabs { border-bottom: 1px solid var(--line); background: #fff; }
 .tabs__list { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
 .tabs__link { position: relative; display: block; padding: 18px 4px; font: 600 15px/1 var(--font-head); color: var(--ink); white-space: nowrap; }
-/* Tab pertama ditandai aktif seperti desain; penanda mengikuti posisi scroll ditambahkan di Step 6. */
-.tabs__list li:first-child .tabs__link { color: var(--blue); }
-.tabs__list li:first-child .tabs__link::after {
+/* Tab aktif (Overview saat halaman dibuka); JavaScript memindahkannya sesuai bagian yang sedang dibaca. */
+.tabs__link.is-active { color: var(--blue); }
+.tabs__link.is-active::after {
 	content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--blue);
 }
 
@@ -385,7 +385,104 @@ select.input { appearance: none; padding-right: 44px; cursor: pointer; }
 .site-footer :focus-visible { outline-color: #8ea6dd; }
 
 /* ==========================================================================
-   10. Responsive
+   10. Interaksi (Step 6): status form, notifikasi, hover, dan animasi
+   ========================================================================== */
+html { scroll-padding-top: 24px; }
+.detail-section { scroll-margin-top: 24px; }
+
+/* Ikon tombol menu berganti menjadi silang saat panel terbuka. */
+.nav-toggle__close { display: none; }
+.nav-open .nav-toggle__open { display: none; }
+.nav-open .nav-toggle__close { display: inline; }
+.menu-item-has-children.is-open > .sub-menu { display: block; }
+.menu-item-has-children.is-open > .submenu-toggle svg { transform: rotate(180deg); }
+
+/* Tombol khusus JavaScript (Kembali/Selanjutnya) disembunyikan bila JavaScript mati. */
+html:not(.js) .js-only { display: none !important; }
+/* Sebelum JavaScript siap, langsung tampilkan langkah 1 saja agar tidak berkedip. */
+.js .js-steps:not(.is-ready) .step:not([data-step="1"]),
+.js .js-steps:not(.is-ready) [data-submit] { display: none; }
+
+/* Kolom jebakan bot (honeypot): tidak terlihat dan tidak bisa difokus manusia. */
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Kolom yang salah: garis merah dan pesan di bawahnya. */
+.field.is-invalid .input { border-color: var(--red); }
+.field.is-invalid .input:focus-visible { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15); }
+.field__error { display: flex; gap: 6px; line-height: 1.4; }
+
+.btn { transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.7; cursor: progress; }
+.register__actions .btn[hidden] { display: none; }
+form[aria-busy="true"] .input { pointer-events: none; }
+
+/* Pemberitahuan hasil kiriman untuk alur tanpa JavaScript. */
+.notice { margin: 16px 0 0; padding: 12px 16px; border-radius: 12px; font-size: 14px; }
+.notice--success { background: #ecfdf3; color: #166534; }
+.notice--error { background: #fef2f2; color: #991b1b; }
+
+/* Panel sukses yang menggantikan form setelah terkirim. */
+.form-success { display: grid; justify-items: center; gap: 12px; padding: 48px 24px; text-align: center; outline: none; }
+.quick-form + .form-success { border: 1px solid var(--line); border-radius: 24px; background: #fff; }
+.form-success__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #ecfdf3; color: #16a34a; }
+.form-success__title { font-size: 22px; font-weight: 600; }
+.form-success__text { max-width: 420px; color: var(--body); }
+.form-success .btn { margin-top: 8px; }
+
+/* Notifikasi pojok kanan bawah. */
+.toast-region { position: fixed; right: 24px; bottom: 24px; z-index: 100; display: grid; gap: 12px; width: min(380px, calc(100% - 32px)); }
+.toast {
+	display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px 14px 16px;
+	border-left: 4px solid var(--blue); border-radius: 12px; background: #fff;
+	box-shadow: 0 16px 40px rgba(0, 13, 39, 0.16); animation: toast-in 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.toast--success { border-left-color: #16a34a; }
+.toast--error { border-left-color: var(--red); }
+.toast__body { flex: 1; min-width: 0; }
+.toast__title { font: 600 15px/1.3 var(--font-head); color: var(--ink); }
+.toast__text { margin-top: 2px; font-size: 14px; color: var(--body); }
+.toast__close { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Efek muncul saat di-scroll (class ditambahkan JavaScript). */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 500ms ease, transform 500ms cubic-bezier(0.23, 1, 0.32, 1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+.card { transition: box-shadow 200ms ease, transform 200ms ease; }
+.accordion__trigger svg, .submenu-toggle svg { transition: transform 200ms ease; }
+
+/* Efek hover hanya untuk perangkat dengan mouse, supaya tidak "menempel" di layar sentuh. */
+@media (hover: hover) and (pointer: fine) {
+	.btn--primary:hover { background: var(--blue-dark); }
+	.btn--outline:hover { border-color: var(--blue); }
+	.icon-btn:hover { border-color: var(--blue); color: var(--blue); }
+	.main-nav .menu a:hover { color: var(--blue); }
+	.main-nav .sub-menu a:hover { background: var(--blue-soft); }
+	.card:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(15, 35, 80, 0.12); }
+	a.page-numbers:not(.prev):not(.next):hover { border-color: var(--blue); color: var(--blue); }
+	.prev.page-numbers:hover, .next.page-numbers:hover { background: var(--blue-dark); }
+	.tabs__link:hover { color: var(--blue); }
+	.accordion__trigger:hover { background: #e6ecf6; }
+	.footer-menu a:hover, .contact-item:hover strong { color: #8ea6dd; }
+	.socials a:hover { background: #2c63c4; }
+	.toast__close:hover { background: var(--bg-soft); color: var(--ink); }
+}
+/* Di atas foto hero (hanya layar lebar; di panel menu ponsel latarnya putih). */
+@media (hover: hover) and (pointer: fine) and (min-width: 1101px) {
+	.has-hero .header-actions .icon-btn:hover { border-color: #fff; background: rgba(255, 255, 255, 0.12); color: #fff; }
+	.has-hero .main-nav .menu > li > a:hover { color: #c7d6f5; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* ==========================================================================
+   11. Responsive
    Desain hanya versi desktop 1440px. Di layar lebih kecil tata letak yang sama
    disusun ulang: kolom berkurang, lalu menumpuk satu kolom di ponsel.
    ========================================================================== */
@@ -521,4 +618,5 @@ select.input { appearance: none; padding-right: 44px; cursor: pointer; }
 	.footer-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
 	.footer-badges { flex-wrap: wrap; gap: 24px; }
 	.footer-bottom { flex-direction: column-reverse; align-items: flex-start; margin-top: 48px; padding: 32px 0 36px; }
+	.toast-region { right: 16px; bottom: 16px; }
 }

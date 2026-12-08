@@ -2,8 +2,8 @@
 /**
  * Template Name: Pendaftaran Pelatihan
  *
- * Form pendaftaran 3 langkah (Design 1.3). Tanpa JavaScript, ketiga langkah tampil
- * sekaligus dan form tetap bisa dikirim; tampilan per langkah ditambahkan di Step 6.
+ * Form pendaftaran 3 langkah (Design 1.3). Dengan JavaScript tampil satu langkah per layar
+ * (assets/js/main.js). Tanpa JavaScript, ketiga langkah tampil sekaligus dan form tetap bisa dikirim.
  *
  * @package FreshConsultant
  */
@@ -26,7 +26,7 @@ $fc_steps = array(
 		array( 'name' => 'hp', 'label' => __( 'No Hp', 'fresh-consultant' ), 'type' => 'tel', 'placeholder' => __( 'Masukan nomor HP', 'fresh-consultant' ), 'autocomplete' => 'tel', 'class' => 'field--half' ),
 	),
 	__( 'Kebutuhan Pelatihan', 'fresh-consultant' ) => array(
-		array( 'name' => 'metode', 'label' => __( 'Metode Pelatihan', 'fresh-consultant' ), 'type' => 'select', 'placeholder' => __( 'Pilih metode', 'fresh-consultant' ), 'options' => array( 'Online', 'Offline', 'In-House' ), 'class' => 'field--half' ),
+		array( 'name' => 'metode', 'label' => __( 'Metode Pelatihan', 'fresh-consultant' ), 'type' => 'select', 'placeholder' => __( 'Pilih metode', 'fresh-consultant' ), 'options' => fc_metode_choices(), 'class' => 'field--half' ),
 		array( 'name' => 'lokasi', 'label' => __( 'Lokasi', 'fresh-consultant' ), 'placeholder' => __( 'Contoh : Yogyakarta', 'fresh-consultant' ), 'autocomplete' => 'address-level2', 'class' => 'field--half' ),
 		array( 'name' => 'tanggal', 'label' => __( 'Rencana Tanggal', 'fresh-consultant' ), 'type' => 'date', 'class' => 'field--half' ),
 		array( 'name' => 'pesan', 'label' => __( 'Catatan Kebutuhan', 'fresh-consultant' ), 'type' => 'textarea', 'placeholder' => __( 'Ceritakan kebutuhan pelatihan Anda', 'fresh-consultant' ) ),
@@ -44,10 +44,10 @@ $fc_total = count( $fc_steps );
 				<img class="register__img" src="<?php echo esc_url( FC_URI . '/assets/img/register.jpg' ); ?>" alt="" width="377" height="344">
 			</div>
 
-			<form class="register__form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" novalidate>
+			<form class="register__form js-form js-steps" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" novalidate>
 				<h2 class="register__heading"><?php esc_html_e( 'Daftarkan kebutuhan pelatihan Anda', 'fresh-consultant' ); ?></h2>
-				<input type="hidden" name="action" value="fc_daftar">
-				<input type="hidden" name="form" value="lengkap">
+				<?php fc_form_status(); ?>
+				<?php fc_form_hidden_fields( 'lengkap' ); ?>
 
 				<div class="stepper" aria-hidden="true">
 					<?php for ( $fc_i = 1; $fc_i <= $fc_total; $fc_i++ ) : ?>
@@ -80,7 +80,15 @@ $fc_total = count( $fc_steps );
 				<?php endforeach; ?>
 
 				<div class="register__actions">
-					<button type="submit" class="btn btn--primary btn--lg"><?php esc_html_e( 'Kirim Pendaftaran', 'fresh-consultant' ); ?></button>
+					<button type="button" class="btn btn--outline btn--lg js-only" data-step-prev hidden>
+						<?php echo fc_icon( 'left', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						<?php esc_html_e( 'Kembali', 'fresh-consultant' ); ?>
+					</button>
+					<button type="button" class="btn btn--primary btn--lg js-only" data-step-next>
+						<?php esc_html_e( 'Selanjutnya', 'fresh-consultant' ); ?>
+						<?php echo fc_icon( 'right', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					</button>
+					<button type="submit" class="btn btn--primary btn--lg" data-submit><?php esc_html_e( 'Kirim Pendaftaran', 'fresh-consultant' ); ?></button>
 				</div>
 			</form>
 		</div>

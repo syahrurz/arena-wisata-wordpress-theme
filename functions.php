@@ -15,6 +15,7 @@ require __DIR__ . '/inc/meta-boxes.php';
 require __DIR__ . '/inc/customizer.php';
 require __DIR__ . '/inc/template-tags.php';
 require __DIR__ . '/inc/demo-content.php';
+require __DIR__ . '/inc/form-handler.php';
 
 /** Fitur dasar yang didaftarkan ke WordPress. */
 add_action( 'after_setup_theme', function () {
@@ -36,7 +37,34 @@ add_action( 'after_setup_theme', function () {
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'fc-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap', array(), null );
 	wp_enqueue_style( 'fc-style', get_stylesheet_uri(), array( 'fc-fonts' ), FC_VERSION );
+
+	// Interaksi (menu, tab, form multi-langkah, notifikasi). Tanpa library tambahan.
+	wp_enqueue_script( 'fc-main', FC_URI . '/assets/js/main.js', array(), FC_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	wp_localize_script( 'fc-main', 'fcData', array(
+		'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+		'messages' => fc_form_messages(),
+		'text'     => array(
+			'stepOf'      => __( 'Langkah %1$d dari %2$d', 'fresh-consultant' ),
+			'sending'     => __( 'Mengirim…', 'fresh-consultant' ),
+			'fixTitle'    => __( 'Lengkapi isian', 'fresh-consultant' ),
+			/* translators: %d: jumlah kolom yang belum benar */
+			'fixCount'    => __( 'Masih ada %d kolom yang kosong atau belum benar.', 'fresh-consultant' ),
+			'successTitle' => __( 'Pendaftaran terkirim', 'fresh-consultant' ),
+			'again'        => __( 'Kirim pendaftaran lain', 'fresh-consultant' ),
+			'errorTitle'  => __( 'Gagal mengirim', 'fresh-consultant' ),
+			'network'     => __( 'Koneksi bermasalah. Periksa internet Anda lalu coba lagi.', 'fresh-consultant' ),
+			'openMenu'    => __( 'Buka menu', 'fresh-consultant' ),
+			'closeMenu'   => __( 'Tutup menu', 'fresh-consultant' ),
+			'close'       => __( 'Tutup notifikasi', 'fresh-consultant' ),
+		),
+	) );
 } );
+
+/** Tandai <html> dengan class "js" sedini mungkin, agar tampilan khusus JavaScript tidak berkedip. */
+add_action( 'wp_head', function () {
+	echo "<script>document.documentElement.classList.add('js');</script>
+";
+}, 1 );
 
 /** Halaman yang dibuka dengan foto hero (daftar pelatihan) memakai header transparan di atas foto. */
 function fc_has_hero() {

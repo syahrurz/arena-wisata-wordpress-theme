@@ -77,7 +77,7 @@ while ( have_posts() ) :
 		<nav class="tabs" aria-label="<?php esc_attr_e( 'Bagian halaman', 'fresh-consultant' ); ?>">
 			<ul class="container tabs__list">
 				<?php foreach ( $fc_tabs as $fc_id => $fc_label ) : ?>
-					<li><a class="tabs__link" href="#<?php echo esc_attr( $fc_id ); ?>"><?php echo esc_html( $fc_label ); ?></a></li>
+					<li><a class="tabs__link<?php echo 'overview' === $fc_id ? ' is-active' : ''; ?>" href="#<?php echo esc_attr( $fc_id ); ?>"<?php echo 'overview' === $fc_id ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $fc_label ); ?></a></li>
 				<?php endforeach; ?>
 			</ul>
 		</nav>
@@ -144,10 +144,10 @@ while ( have_posts() ) :
 			</div>
 
 			<aside class="detail-aside" aria-labelledby="quick-form-title">
-				<form class="quick-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" novalidate>
+				<form class="quick-form js-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" novalidate>
 					<h2 class="screen-reader-text" id="quick-form-title"><?php esc_html_e( 'Daftar pelatihan ini', 'fresh-consultant' ); ?></h2>
-					<input type="hidden" name="action" value="fc_daftar">
-					<input type="hidden" name="form" value="singkat">
+					<?php fc_form_status(); ?>
+					<?php fc_form_hidden_fields( 'singkat' ); ?>
 					<?php
 					$fc_fields = array(
 						array( 'name' => 'nama', 'label' => __( 'Nama Lengkap', 'fresh-consultant' ), 'placeholder' => __( 'Masukkan nama lengkap Anda', 'fresh-consultant' ), 'autocomplete' => 'name' ),
@@ -161,7 +161,7 @@ while ( have_posts() ) :
 						get_template_part( 'template-parts/field', null, $fc_field + array( 'id' => 'sb-' . $fc_field['name'], 'required' => true ) );
 					}
 					?>
-					<button type="submit" class="btn btn--primary btn--block"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></button>
+					<button type="submit" class="btn btn--primary btn--block" data-submit><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></button>
 				</form>
 			</aside>
 		</div>
