@@ -1,6 +1,6 @@
 <?php
 /**
- * Bagian atas setiap halaman. Header dan navigasi lengkap dibuat di Step 3.
+ * Bagian atas setiap halaman: <head>, header situs, navigasi utama, dan panel pencarian.
  *
  * @package FreshConsultant
  */
@@ -17,7 +17,43 @@
 <a class="skip-link" href="#main"><?php esc_html_e( 'Langsung ke konten', 'fresh-consultant' ); ?></a>
 
 <header class="site-header">
-	<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a>
+	<div class="container site-header__inner">
+		<div class="site-header__logo">
+			<?php echo fc_logo( 'color' ); // phpcs:ignore WordPress.Security.EscapeOutput -- di-escape di dalam fungsi. ?>
+			<?php echo fc_logo( 'white' ); // phpcs:ignore WordPress.Security.EscapeOutput -- versi untuk header di atas foto hero. ?>
+		</div>
+
+		<nav class="main-nav" id="main-nav" aria-label="<?php esc_attr_e( 'Menu utama', 'fresh-consultant' ); ?>">
+			<?php
+			wp_nav_menu( array(
+				'theme_location' => 'primary',
+				'container'      => false,
+				'menu_class'     => 'menu',
+				'depth'          => 2,
+				'fallback_cb'    => 'fc_menu_fallback',
+			) );
+			?>
+		</nav>
+
+		<div class="header-actions">
+			<button type="button" class="icon-btn search-toggle" aria-expanded="false" aria-controls="search-panel" aria-label="<?php esc_attr_e( 'Cari', 'fresh-consultant' ); ?>">
+				<?php echo fc_icon( 'search', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			</button>
+			<a class="btn btn--primary header-cta" href="#kontak"><?php esc_html_e( 'Hubungi Kami', 'fresh-consultant' ); ?></a>
+			<button type="button" class="icon-btn nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="<?php esc_attr_e( 'Buka menu', 'fresh-consultant' ); ?>">
+				<?php echo fc_icon( 'menu', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			</button>
+		</div>
+	</div>
+
+	<div class="search-panel" id="search-panel" hidden>
+		<form class="container search-panel__form" role="search" action="<?php echo esc_url( get_post_type_archive_link( 'pelatihan' ) ); ?>">
+			<label class="screen-reader-text" for="header-search"><?php esc_html_e( 'Cari pelatihan', 'fresh-consultant' ); ?></label>
+			<?php echo fc_icon( 'search', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<input type="search" id="header-search" name="q" placeholder="<?php esc_attr_e( 'Cari pelatihan atau kompetensi…', 'fresh-consultant' ); ?>">
+			<button type="submit" class="btn btn--primary"><?php esc_html_e( 'Cari', 'fresh-consultant' ); ?></button>
+		</form>
+	</div>
 </header>
 
 <main id="main" class="site-main">

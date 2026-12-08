@@ -10,6 +10,12 @@ defined( 'ABSPATH' ) || exit;
 define( 'FC_VERSION', '2.0.0' );
 define( 'FC_URI', get_template_directory_uri() );
 
+require __DIR__ . '/inc/post-types.php';
+require __DIR__ . '/inc/meta-boxes.php';
+require __DIR__ . '/inc/customizer.php';
+require __DIR__ . '/inc/template-tags.php';
+require __DIR__ . '/inc/demo-content.php';
+
 /** Fitur dasar yang didaftarkan ke WordPress. */
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'fresh-consultant', get_template_directory() . '/languages' );
