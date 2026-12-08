@@ -55,6 +55,8 @@ add_action( 'wp_enqueue_scripts', function () {
 			'fixCount'    => __( 'Masih ada %d kolom yang kosong atau belum benar.', 'fresh-consultant' ),
 			'successTitle' => __( 'Pendaftaran terkirim', 'fresh-consultant' ),
 			'again'        => __( 'Kirim pendaftaran lain', 'fresh-consultant' ),
+			'draftTitle'   => __( 'Isian dipulihkan', 'fresh-consultant' ),
+			'draftText'    => __( 'Isian Anda sebelumnya sudah dikembalikan. Lanjutkan dari sini.', 'fresh-consultant' ),
 			'errorTitle'  => __( 'Gagal mengirim', 'fresh-consultant' ),
 			'network'     => __( 'Koneksi bermasalah. Periksa internet Anda lalu coba lagi.', 'fresh-consultant' ),
 			'openMenu'    => __( 'Buka menu', 'fresh-consultant' ),

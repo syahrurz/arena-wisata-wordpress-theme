@@ -1,10 +1,13 @@
 /**
  * Fresh Consultant: interaksi halaman.
  *
- * 1. Header: tombol menu (ponsel/tablet), panel pencarian, submenu.
+ * 1. Header: menempel saat di-scroll, tombol menu (ponsel/tablet), panel pencarian, submenu,
+ *    serta tombol kembali ke atas.
  * 2. Tab halaman detail: penanda tab mengikuti bagian yang sedang dibaca.
+ *    Filter daftar pelatihan langsung diterapkan saat pilihan diubah.
  * 3. Notifikasi (toast) sukses/error.
- * 4. Form: validasi per kolom dengan pesan detail, form 3 langkah, kirim lewat AJAX.
+ * 4. Form: validasi per kolom dengan pesan detail, form 3 langkah (Enter = lanjut),
+ *    draf isian tersimpan sementara, kirim lewat AJAX.
  * 5. Efek muncul saat di-scroll (dilewati jika pengguna memilih "kurangi animasi").
  *
  * Semua teks dan pesan error berasal dari PHP (fcData), sama dengan validasi di server.
@@ -29,6 +32,31 @@
 	var searchToggle = document.querySelector( '.search-toggle' );
 	var searchPanel = document.getElementById( 'search-panel' );
 	var mobileNav = window.matchMedia( '(max-width: 1100px)' );
+	var header = document.querySelector( '.site-header' );
+	var toTop = document.getElementById( 'to-top' );
+	var reduceMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+	/** Header putih (bukan transparan di atas foto) saat di-scroll, pencarian terbuka, atau menu ponsel terbuka. */
+	function updateHeader() {
+		var scrolled = window.scrollY > 10;
+		header.classList.toggle( 'is-scrolled', scrolled );
+		header.classList.toggle( 'is-solid', scrolled || body.classList.contains( 'nav-open' ) || ( searchPanel && ! searchPanel.hidden ) );
+		if ( toTop ) {
+			toTop.classList.toggle( 'is-visible', window.scrollY > 600 );
+		}
+	}
+
+	if ( toTop ) {
+		toTop.hidden = false;
+		toTop.addEventListener( 'click', function () {
+			window.scrollTo( { top: 0, behavior: reduceMotion ? 'auto' : 'smooth' } );
+			// Tombol ini hilang di atas halaman; pindahkan fokus ke logo agar pengguna keyboard tidak kehilangan posisi.
+			var home = document.querySelector( '.site-header__logo a' );
+			if ( home ) {
+				home.focus( { preventScroll: true } );
+			}
+		} );
+	}
 
 	function setNav( open ) {
 		if ( ! navToggle ) {
@@ -37,6 +65,7 @@
 		body.classList.toggle( 'nav-open', open );
 		navToggle.setAttribute( 'aria-expanded', String( open ) );
 		navToggle.setAttribute( 'aria-label', open ? T.closeMenu : T.openMenu );
+		updateHeader();
 	}
 
 	function setSearch( open, returnFocus ) {
@@ -45,6 +74,7 @@
 		}
 		searchPanel.hidden = ! open;
 		searchToggle.setAttribute( 'aria-expanded', String( open ) );
+		updateHeader();
 		if ( open ) {
 			setNav( false );
 			searchPanel.querySelector( 'input' ).focus();
@@ -82,6 +112,11 @@
 		searchToggle.addEventListener( 'click', function () {
 			setSearch( searchPanel.hidden );
 		} );
+	}
+
+	if ( header ) {
+		updateHeader();
+		window.addEventListener( 'scroll', updateHeader, { passive: true } );
 	}
 
 	document.querySelectorAll( '.submenu-toggle' ).forEach( function ( btn ) {
@@ -160,6 +195,17 @@
 		} );
 	}
 
+	// Filter daftar pelatihan: pilihan baru langsung diterapkan (tombol "Terapkan" hanya ada tanpa JavaScript).
+	document.querySelectorAll( '.filters__form select' ).forEach( function ( select ) {
+		select.addEventListener( 'change', function () {
+			if ( select.form.requestSubmit ) {
+				select.form.requestSubmit();
+			} else {
+				select.form.submit();
+			}
+		} );
+	} );
+
 	/* ------------------------------------------------------------------
 	 * 3. Notifikasi (toast)
 	 * ---------------------------------------------------------------- */
@@ -176,6 +222,7 @@
 			if ( old.dataset.title === title || ( 'success' === type && old.classList.contains( 'toast--error' ) ) ) {
 				old.remove();
 			}
+			body.classList.toggle( 'has-toast', toastRegion.children.length > 0 );
 		} );
 
 		var el = document.createElement( 'div' );
@@ -187,13 +234,15 @@
 		el.querySelector( '.toast__title' ).textContent = title;
 		el.querySelector( '.toast__text' ).textContent = message;
 		el.querySelector( '.toast__close' ).setAttribute( 'aria-label', T.close );
-		el.querySelector( '.toast__close' ).addEventListener( 'click', function () {
+		function close() {
 			el.remove();
-		} );
+			// Tombol "ke atas" disembunyikan selama notifikasi tampil di pojok yang sama.
+			body.classList.toggle( 'has-toast', toastRegion.children.length > 0 );
+		}
+		el.querySelector( '.toast__close' ).addEventListener( 'click', close );
 		toastRegion.appendChild( el );
-		setTimeout( function () {
-			el.remove();
-		}, 'error' === type ? 9000 : 6000 );
+		body.classList.add( 'has-toast' );
+		setTimeout( close, 'error' === type ? 9000 : 6000 );
 	}
 
 	/* ------------------------------------------------------------------
@@ -321,6 +370,52 @@
 			prevBtn.addEventListener( 'click', function () {
 				showStep( current - 1, true );
 			} );
+			// Enter di kolom isian = lanjut ke langkah berikutnya, bukan langsung mengirim form.
+			form.addEventListener( 'keydown', function ( e ) {
+				if ( 'Enter' === e.key && 'INPUT' === e.target.tagName && current < steps.length - 1 ) {
+					e.preventDefault();
+					nextBtn.click();
+				}
+			} );
+		}
+
+		// Draf: isian disimpan sementara di tab ini, jadi tidak hilang bila halaman tidak sengaja dimuat ulang.
+		var draftKey = isSteps ? 'fc-draft-' + form.elements.form.value : '';
+		function clearDraft() {
+			try {
+				sessionStorage.removeItem( draftKey );
+			} catch ( err ) {}
+		}
+		if ( draftKey ) {
+			try {
+				var draft = JSON.parse( sessionStorage.getItem( draftKey ) || 'null' );
+				var restored = false;
+				if ( draft ) {
+					fields.forEach( function ( el ) {
+						if ( ! el.value && draft[ el.name ] ) {
+							el.value = draft[ el.name ];
+							restored = true;
+						}
+					} );
+				}
+				if ( restored ) {
+					toast( 'info', T.draftTitle, T.draftText );
+				}
+				form.addEventListener( 'input', function () {
+					var values = {};
+					fields.forEach( function ( el ) {
+						if ( el.value ) {
+							values[ el.name ] = el.value;
+						}
+					} );
+					sessionStorage.setItem( draftKey, JSON.stringify( values ) );
+				} );
+				form.addEventListener( 'change', function () {
+					form.dispatchEvent( new Event( 'input' ) );
+				} );
+			} catch ( err ) {
+				// Penyimpanan diblokir (mode privat): form tetap berfungsi tanpa draf.
+			}
 		}
 
 		// Pesan muncul setelah kolom ditinggalkan, lalu hilang begitu isinya diperbaiki.
@@ -410,6 +505,7 @@
 				fields[ 0 ].focus();
 			} );
 
+			clearDraft();
 			form.hidden = true;
 			form.parentNode.insertBefore( panel, form.nextSibling );
 			panel.focus();
