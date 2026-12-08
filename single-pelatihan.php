@@ -65,11 +65,13 @@ while ( have_posts() ) :
 		</header>
 
 		<?php if ( $fc_info ) : ?>
-			<ul class="info-strip container" aria-label="<?php esc_attr_e( 'Ringkasan pelatihan', 'fresh-consultant' ); ?>">
-				<?php foreach ( $fc_info as $fc_icon => $fc_text ) : ?>
-					<li><?php echo fc_icon( $fc_icon, 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?> <span><?php echo esc_html( $fc_text ); ?></span></li>
-				<?php endforeach; ?>
-			</ul>
+			<div class="info-strip">
+				<ul class="container info-strip__list" aria-label="<?php esc_attr_e( 'Ringkasan pelatihan', 'fresh-consultant' ); ?>">
+					<?php foreach ( $fc_info as $fc_icon => $fc_text ) : ?>
+						<li><?php echo fc_icon( $fc_icon, 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?> <span><?php echo esc_html( $fc_text ); ?></span></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
 		<?php endif; ?>
 
 		<nav class="tabs" aria-label="<?php esc_attr_e( 'Bagian halaman', 'fresh-consultant' ); ?>">

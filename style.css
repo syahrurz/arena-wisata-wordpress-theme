@@ -12,31 +12,374 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: fresh-consultant
 */
 
-/* Desain diisi di Step 4. Untuk sekarang hanya dasar yang aman untuk semua halaman. */
+/* ==========================================================================
+   1. Token desain (warna, font, ukuran yang dipakai berulang)
+   ========================================================================== */
+:root {
+	--blue: #1d4ea3;        /* warna utama: tombol, badge, link aktif */
+	--blue-dark: #183f86;
+	--blue-soft: #e8eef8;   /* latar section Non Sertifikasi, catatan sertifikat */
+	--navy: #000d27;        /* footer */
+	--navy-table: #141c36;  /* kepala tabel jadwal */
+	--green: #22c55e;       /* stepper pendaftaran */
+	--red: #dc2626;         /* tanda wajib dan error */
+	--ink: #0b0b0f;         /* judul */
+	--text: #1f2937;
+	--body: #4b5563;        /* paragraf */
+	--muted: #6b7280;       /* teks sekunder; desain #9ca3af digelapkan agar lolos kontras WCAG AA */
+	--line: #e5e7eb;
+	--bg-soft: #f8fafc;
+	--white: #fff;
+
+	--font-head: "Montserrat", system-ui, sans-serif;
+	--font-body: "Inter", system-ui, sans-serif;
+
+	--radius: 16px;
+	--shadow-card: 0 8px 28px rgba(15, 35, 80, 0.07);
+	--header-h: 100px;
+}
+
+/* ==========================================================================
+   2. Dasar
+   ========================================================================== */
 *,
 *::before,
 *::after { box-sizing: border-box; }
 
-body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
 
-img { max-width: 100%; height: auto; }
-
-/* Link "Langsung ke konten" untuk pengguna keyboard: tersembunyi sampai difokuskan. */
-.skip-link {
-	position: absolute;
-	left: 8px;
-	top: -100px;
-	z-index: 100;
-	padding: 8px 16px;
-	background: #fff;
+body {
+	margin: 0;
+	font: 400 16px/1.5 var(--font-body);
+	color: var(--text);
+	background: var(--white);
+	-webkit-font-smoothing: antialiased;
 }
-.skip-link:focus { top: 8px; }
+
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-head); line-height: 1.2; color: var(--ink); text-wrap: balance; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+address { font-style: normal; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+.container { width: min(1280px, 100% - 48px); margin-inline: auto; }
+
+.skip-link {
+	position: absolute; left: 16px; top: -100px; z-index: 100;
+	padding: 10px 16px; border-radius: 8px; background: var(--blue); color: #fff;
+}
+.skip-link:focus { top: 16px; }
 
 .screen-reader-text {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip: rect(0 0 0 0);
-	white-space: nowrap;
+	position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+	overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
+
+/* ==========================================================================
+   3. Tombol dan kolom isian
+   ========================================================================== */
+.btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+	height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px;
+	font: 700 15px/1 var(--font-head); white-space: nowrap; cursor: pointer;
+}
+.btn--lg { height: 48px; }
+.btn--block { width: 100%; }
+.btn--primary { background: var(--blue); color: #fff; }
+.btn--outline { border-color: var(--line); background: #fff; color: var(--blue); }
+
+.icon-btn {
+	display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
+	border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer;
+}
+
+.input {
+	width: 100%; height: 48px; padding: 0 16px;
+	border: 1px solid var(--line); border-radius: 999px; background: #fff;
+	font-size: 15px; color: var(--text);
+}
+.input::placeholder { color: var(--muted); }
+.input:focus-visible { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 78, 163, 0.15); }
+textarea.input { height: auto; min-height: 48px; padding-block: 12px; border-radius: 24px; line-height: 1.5; resize: vertical; }
+.quick-form textarea.input { min-height: 48px; height: 48px; } /* Desain: kolom Pesan di sidebar setinggi input biasa. */
+select.input { appearance: none; padding-right: 44px; cursor: pointer; }
+.select-wrap { position: relative; }
+.select-wrap svg { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field__label { font: 600 15px/1.3 var(--font-head); color: var(--ink); }
+.field__req { margin-left: 2px; color: var(--red); }
+.field__error { font-size: 13px; color: var(--red); }
+.field__error:empty { display: none; }
+
+/* ==========================================================================
+   4. Header dan navigasi
+   ========================================================================== */
+.site-header { position: relative; z-index: 50; background: #fff; }
+.site-header__inner { display: flex; align-items: center; gap: 58px; height: var(--header-h); }
+.site-header__logo { flex: none; }
+.logo img,
+.custom-logo { width: 127px; height: auto; }
+.site-header .logo--white { display: none; }
+
+.main-nav { flex: 1; }
+.main-nav .menu { display: flex; align-items: center; gap: 40px; }
+.main-nav .menu > li { position: relative; display: flex; align-items: center; gap: 4px; }
+.main-nav .menu a { padding: 8px 0; font: 500 16px/1 var(--font-head); color: var(--ink); }
+.main-nav .current-menu-item > a,
+.main-nav .current-menu-ancestor > a { color: var(--blue); }
+
+.submenu-toggle { display: grid; place-items: center; padding: 4px; border: 0; background: none; color: inherit; cursor: pointer; }
+.main-nav .sub-menu {
+	display: none; position: absolute; top: 100%; left: -16px; min-width: 220px; padding: 8px;
+	background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 13, 39, 0.12);
+}
+.main-nav .sub-menu a { display: block; padding: 10px 12px; border-radius: 8px; font-size: 15px; }
+.menu-item-has-children:hover > .sub-menu,
+.menu-item-has-children:focus-within > .sub-menu { display: block; }
+
+.header-actions { display: flex; align-items: center; gap: 30px; }
+.nav-toggle { display: none; }
+
+.search-panel { padding: 16px 0; border-top: 1px solid var(--line); background: #fff; }
+.search-panel__form { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.search-panel__form input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 18px; color: var(--text); }
+
+/* Di halaman ber-hero, header transparan di atas foto dengan logo dan teks putih. */
+.has-hero .site-header { position: absolute; inset: 0 0 auto; background: transparent; }
+.has-hero .site-header .logo--white { display: block; }
+.has-hero .site-header .logo--color,
+.has-hero .site-header .custom-logo-link { display: none; }
+.has-hero .main-nav .menu > li > a,
+.has-hero .main-nav .menu > li > .submenu-toggle,
+.has-hero .header-actions .icon-btn { color: #fff; border-color: rgba(255, 255, 255, 0.85); }
+.has-hero .main-nav .sub-menu a { color: var(--ink); }
+
+/* ==========================================================================
+   5. Halaman daftar pelatihan (Design 1.1)
+   ========================================================================== */
+.hero { position: relative; display: flex; align-items: center; min-height: 650px; overflow: hidden; background: var(--navy); }
+.hero__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 30%; }
+.hero::after {
+	content: ""; position: absolute; inset: 0;
+	background: linear-gradient(90deg, rgba(1, 14, 42, 0.82) 0%, rgba(1, 14, 42, 0.62) 55%, rgba(1, 14, 42, 0.5) 100%);
+}
+.hero__content { position: relative; z-index: 1; padding-top: 150px; color: #fff; }
+.hero__eyebrow { margin-bottom: 18px; font: 600 20px/1.2 var(--font-head); }
+.hero__title { position: relative; max-width: 740px; padding-left: 33px; font-size: 35px; font-weight: 700; line-height: 1.23; color: #fff; }
+.hero__title::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 2px; width: 12px; border-radius: 6px; background: var(--blue); }
+
+.filters { padding-top: 110px; }
+.filters__search { position: relative; display: flex; gap: 16px; }
+.filters__search > svg { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text); pointer-events: none; }
+.filters__search input {
+	flex: 1; min-width: 0; height: 48px; padding: 0 16px 0 52px;
+	border: 1px solid var(--line); border-radius: 999px; font-size: 15px;
+}
+.filters__search input::placeholder { color: var(--muted); }
+.filters__search input:focus-visible { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 78, 163, 0.15); }
+.filters__search .btn { height: 48px; }
+.filters__selects { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+
+.pill-select { position: relative; display: inline-flex; align-items: center; }
+.pill-select select {
+	appearance: none; field-sizing: content; height: 44px; padding: 0 44px 0 16px;
+	border: 1px solid var(--line); border-radius: 999px; background: #fff;
+	font-size: 15px; color: var(--ink); cursor: pointer;
+}
+.pill-select select:focus-visible { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 78, 163, 0.18); }
+.pill-select:has(option:checked:not([value=""])) select { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.pill-select svg { position: absolute; right: 16px; pointer-events: none; }
+
+.programs { padding: 100px 0 110px; }
+.programs + .programs { padding-top: 100px; }
+.programs--non-sertifikasi { position: relative; overflow: hidden; background: var(--blue-soft); }
+/* Dua lingkaran samar di pojok kanan bawah, seperti desain. */
+.programs--non-sertifikasi::before,
+.programs--non-sertifikasi::after {
+	content: ""; position: absolute; border-radius: 50%; border: 22px solid rgba(29, 78, 163, 0.05); pointer-events: none;
+}
+.programs--non-sertifikasi::before { width: 520px; height: 520px; right: -160px; bottom: -300px; }
+.programs--non-sertifikasi::after { width: 380px; height: 380px; right: 40px; bottom: -260px; }
+.programs .container { position: relative; z-index: 1; }
+.section-title { margin-bottom: 44px; font-size: 32px; font-weight: 600; }
+
+.card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.card {
+	position: relative; display: flex; align-items: center; gap: 16px; padding: 12px;
+	border-radius: var(--radius); background: #fff; box-shadow: var(--shadow-card);
+}
+.card__media { position: relative; flex: none; width: 100px; height: 100px; overflow: hidden; border-radius: 12px; }
+.card__img { width: 100%; height: 100%; object-fit: cover; }
+.badge {
+	position: absolute; top: 2px; left: 0; padding: 3px 12px; border-radius: 999px;
+	background: var(--blue); color: #fff; font-size: 14px; line-height: 1.4;
+}
+.card__body { flex: 1; min-width: 0; }
+.card__title {
+	display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+	font-size: 16px; font-weight: 500; line-height: 1.25;
+}
+/* Seluruh kartu bisa diklik lewat link judul yang direntangkan menutupi kartu. */
+.card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card__meta { margin-top: 10px; overflow: hidden; font-size: 14px; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
+.card__date { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.card:focus-within { box-shadow: 0 0 0 2px var(--blue), var(--shadow-card); }
+.card__link:focus-visible { outline: none; }
+
+.pagination { display: flex; justify-content: center; gap: 8px; margin-top: 88px; }
+.page-numbers {
+	display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px;
+	border: 1px solid var(--line); border-radius: 999px; background: #fff;
+	font-size: 15px; color: var(--body); font-variant-numeric: tabular-nums;
+}
+.page-numbers.current,
+.page-numbers.prev,
+.page-numbers.next { border-color: var(--blue); background: var(--blue); color: #fff; font-weight: 700; }
+.page-numbers.dots { border: 0; background: none; }
+
+.empty-state { padding: 48px 24px; border: 1px dashed var(--line); border-radius: var(--radius); background: #fff; text-align: center; color: var(--body); }
+
+/* ==========================================================================
+   6. Halaman detail pelatihan (Design 1.2)
+   ========================================================================== */
+.detail-hero { padding: 104px 0 24px; }
+.detail-hero__inner { display: grid; grid-template-columns: minmax(0, 1fr) 492px; align-items: center; gap: 48px; }
+.detail-hero__title { font-size: 36px; font-weight: 600; line-height: 1.2; }
+.detail-hero__badge {
+	display: flex; align-items: center; gap: 10px; margin: 26px 0 24px; padding: 11px 12px;
+	border-radius: 8px; background: var(--blue-soft); color: var(--blue); font: 600 15px/1.4 var(--font-head);
+}
+.detail-hero__badge svg { flex: none; }
+.detail-hero__media { aspect-ratio: 492 / 360; overflow: hidden; border-radius: var(--radius); box-shadow: 0 18px 40px rgba(15, 35, 80, 0.12); }
+.detail-hero__img { width: 100%; height: 100%; object-fit: cover; }
+
+.info-strip { border-block: 1px solid var(--line); background: #f7f8fa; }
+.info-strip__list { display: flex; flex-wrap: wrap; }
+.info-strip__list li {
+	display: flex; flex-direction: column; align-items: center; gap: 8px;
+	min-width: 216px; padding: 28px 24px; font-size: 15px; text-align: center;
+}
+
+.tabs { border-bottom: 1px solid var(--line); background: #fff; }
+.tabs__list { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
+.tabs__link { position: relative; display: block; padding: 18px 4px; font: 600 15px/1 var(--font-head); color: var(--ink); white-space: nowrap; }
+/* Tab pertama ditandai aktif seperti desain; penanda mengikuti posisi scroll ditambahkan di Step 6. */
+.tabs__list li:first-child .tabs__link { color: var(--blue); }
+.tabs__list li:first-child .tabs__link::after {
+	content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--blue);
+}
+
+.detail-layout {
+	display: grid; grid-template-columns: minmax(0, 843px) minmax(0, 407px);
+	justify-content: space-between; gap: 30px; padding: 64px 0;
+}
+.detail-section + .detail-section { margin-top: 48px; }
+.detail-section__title { margin-bottom: 28px; font-size: 32px; font-weight: 600; }
+.prose { font-size: 15px; line-height: 1.6; color: var(--body); text-wrap: pretty; }
+.prose p + p { margin-top: 1em; }
+
+.accordion { overflow: hidden; border-radius: 12px; background: var(--bg-soft); }
+.accordion + .accordion { margin-top: 16px; }
+.accordion__trigger {
+	display: flex; align-items: center; justify-content: space-between; padding: 20px;
+	background: #eff3f9; font: 600 16px/1.3 var(--font-head); color: var(--ink);
+	list-style: none; cursor: pointer;
+}
+.accordion__trigger::-webkit-details-marker { display: none; }
+.accordion__trigger svg { flex: none; }
+.accordion[open] .accordion__trigger svg { transform: rotate(180deg); }
+.accordion .check-list { padding: 8px 20px 12px; }
+
+.check-list li { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; font-size: 15px; color: var(--text); }
+.check-list li + li { border-top: 1px solid var(--line); }
+.check-list svg { flex: none; margin-top: 1px; color: var(--ink); }
+.check-list--boxed { padding: 12px 20px; border-radius: 12px; background: var(--bg-soft); }
+
+.schedule { width: 100%; margin-top: -16px; border-collapse: separate; border-spacing: 0 16px; font-variant-numeric: tabular-nums; }
+.schedule th { padding: 14px 24px; background: var(--navy-table); text-align: left; font: 600 15px/1.2 var(--font-head); color: #fff; }
+.schedule th:first-child { border-radius: 8px 0 0 8px; }
+.schedule th:last-child { border-radius: 0 8px 8px 0; }
+.schedule td { padding: 17px 20px; border-block: 1px solid var(--line); font-size: 15px; color: var(--body); }
+.schedule td:first-child { border-left: 1px solid var(--line); border-radius: 8px 0 0 8px; color: var(--ink); font-weight: 600; }
+.schedule td:last-child { border-right: 1px solid var(--line); border-radius: 0 8px 8px 0; }
+
+.detail-aside { align-self: start; }
+.quick-form { display: grid; gap: 18px; padding: 30px; border: 1px solid var(--line); border-radius: 24px; background: #fff; }
+.quick-form .btn { margin-top: 12px; }
+
+.related { padding: 96px 0 110px; background: var(--bg-soft); }
+
+/* ==========================================================================
+   7. Halaman pendaftaran (Design 1.3)
+   ========================================================================== */
+.register { padding: 110px 0 138px; background: var(--bg-soft); }
+.register__card {
+	display: grid; grid-template-columns: 377px minmax(0, 1fr); overflow: hidden;
+	border-radius: var(--radius); background: #fff; box-shadow: 0 1px 2px rgba(0, 13, 39, 0.04);
+}
+.register__aside {
+	display: flex; flex-direction: column; min-height: 530px; padding: 26px 24px 0;
+	background: linear-gradient(180deg, #010e2a 0%, #0f2b62 55%, #1d4da1 100%); color: #fff;
+}
+.register__title { font-size: 32px; font-weight: 600; line-height: 1.4; color: #fff; }
+.register__lead { margin-top: 12px; font-size: 18px; }
+.register__img { width: calc(100% + 48px); max-width: none; margin: auto -24px 0; }
+.register__form { padding: 48px 24px; }
+.register__heading { font-size: 24px; font-weight: 600; }
+
+.stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+.stepper__bar { height: 5px; border-radius: 3px; background: #e5e5e5; }
+.stepper__bar.is-done { background: var(--green); }
+.stepper__meta { display: flex; justify-content: space-between; margin-top: 18px; font-size: 14px; color: var(--muted); }
+
+.step { min-width: 0; margin: 38px 0 0; padding: 0; border: 0; }
+.step__legend {
+	display: block; width: 100%; margin-bottom: 30px; padding: 0 0 12px; border-bottom: 1px solid var(--line);
+	font: 600 18px/1.3 var(--font-head); color: var(--blue);
+}
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.field-grid > .field:not(.field--half) { grid-column: 1 / -1; }
+.register__actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 40px; }
+
+/* ==========================================================================
+   8. Halaman umum (artikel, halaman biasa, pencarian, 404)
+   ========================================================================== */
+.page-wrap { min-height: 50vh; padding: 96px 0 110px; }
+.page-title { margin-bottom: 24px; font-size: 38px; }
+.post-list { display: grid; gap: 32px; }
+.post-item__title { margin-bottom: 6px; font-size: 22px; }
+.post-item__date { margin-bottom: 8px; font-size: 14px; color: var(--muted); }
+.page-wrap .prose,
+.post-item { max-width: 760px; }
+
+/* ==========================================================================
+   9. Footer
+   ========================================================================== */
+.site-footer { padding-top: 80px; background: var(--navy); color: #fff; }
+.footer-grid { display: grid; grid-template-columns: minmax(0, 613px) auto auto; justify-content: space-between; gap: 48px 80px; }
+.footer-company { margin-top: 30px; padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.28); font: 700 16px/1.3 var(--font-head); }
+.footer-address { padding: 16px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.28); font-size: 14px; line-height: 1.45; }
+.footer-badges { display: flex; gap: 36px; margin-top: 16px; }
+.footer-badges p { margin-bottom: 16px; font-size: 14px; }
+.footer-badges img { display: inline-block; vertical-align: top; }
+.footer-badges img + img { margin-left: 8px; }
+.footer-title { margin: 98px 0 30px; font: 500 18px/1.2 var(--font-head); color: #8ea6dd; }
+.footer-menu { display: grid; gap: 23px; }
+.footer-menu a { font: 400 15px/1.2 var(--font-head); }
+.footer-contact { display: flex; flex-direction: column; gap: 26px; }
+.footer-contact .footer-title { margin-bottom: 4px; }
+.contact-item { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.contact-item strong { display: block; font: 500 17px/1.3 var(--font-head); }
+.contact-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--blue); }
+.footer-bottom {
+	display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+	margin-top: 118px; padding: 40px 0 44px; border-top: 1px solid rgba(255, 255, 255, 0.28); font-size: 14px;
+}
+.socials { display: flex; gap: 16px; }
+.socials a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--blue); }
+.site-footer :focus-visible { outline-color: #8ea6dd; }

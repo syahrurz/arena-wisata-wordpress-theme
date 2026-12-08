@@ -38,6 +38,18 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'fc-style', get_stylesheet_uri(), array( 'fc-fonts' ), FC_VERSION );
 } );
 
+/** Halaman yang dibuka dengan foto hero (daftar pelatihan) memakai header transparan di atas foto. */
+function fc_has_hero() {
+	return is_front_page() || is_post_type_archive( 'pelatihan' ) || is_tax( array( 'kategori_pelatihan', 'metode_pelatihan', 'lokasi_pelatihan' ) );
+}
+
+add_filter( 'body_class', function ( $classes ) {
+	if ( fc_has_hero() ) {
+		$classes[] = 'has-hero';
+	}
+	return $classes;
+} );
+
 /** Sambungkan lebih awal ke server Google Fonts supaya font cepat termuat. */
 add_filter( 'wp_resource_hints', function ( $urls, $relation ) {
 	if ( 'preconnect' === $relation ) {
