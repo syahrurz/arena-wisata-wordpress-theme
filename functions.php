@@ -33,9 +33,13 @@ add_action( 'after_setup_theme', function () {
 	) );
 } );
 
-/** Font dari desain (Montserrat untuk judul, Inter untuk teks) dan stylesheet tema. */
+/**
+ * Font dari desain (Montserrat untuk judul, Inter untuk teks) dan stylesheet tema.
+ * Ketebalan = yang benar-benar dipakai CSS. Google mengirim satu file variable font per keluarga,
+ * jadi menambah ketebalan tidak menambah ukuran unduhan.
+ */
 add_action( 'wp_enqueue_scripts', function () {
-	wp_enqueue_style( 'fc-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap', array(), null );
+	wp_enqueue_style( 'fc-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@400;500;600;700&display=swap', array(), null );
 	wp_enqueue_style( 'fc-style', get_stylesheet_uri(), array( 'fc-fonts' ), FC_VERSION );
 
 	// Interaksi (menu, tab, form multi-langkah, notifikasi). Tanpa library tambahan.
@@ -76,6 +80,15 @@ add_filter( 'body_class', function ( $classes ) {
 		$classes[] = 'has-hero';
 	}
 	return $classes;
+} );
+
+/** Lepas script & style emoji bawaan WordPress: browser modern sudah menampilkan emoji sendiri. */
+add_action( 'init', function () {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+	remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+	remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
 } );
 
 /** Sambungkan lebih awal ke server Google Fonts supaya font cepat termuat. */

@@ -59,7 +59,7 @@ while ( have_posts() ) :
 					<a class="btn btn--primary" href="<?php echo esc_url( fc_register_url( get_the_title() ) ); ?>"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></a>
 				</div>
 				<div class="detail-hero__media">
-					<?php echo fc_thumbnail( 'large', array( 'class' => 'detail-hero__img', 'loading' => 'eager' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<?php echo fc_thumbnail( 'large', array( 'class' => 'detail-hero__img', 'loading' => 'eager', 'fetchpriority' => 'high' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				</div>
 			</div>
 		</header>

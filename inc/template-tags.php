@@ -96,9 +96,10 @@ function fc_thumbnail( $size = 'medium', $attr = array() ) {
 		return get_the_post_thumbnail( null, $size, $attr );
 	}
 	return sprintf(
-		'<img src="%s" alt="" width="480" height="348" loading="%s" class="%s">',
+		'<img src="%s" alt="" width="480" height="348" loading="%s"%s class="%s">',
 		esc_url( FC_URI . '/assets/img/training.jpg' ),
 		esc_attr( isset( $attr['loading'] ) ? $attr['loading'] : 'lazy' ),
+		isset( $attr['fetchpriority'] ) ? ' fetchpriority="' . esc_attr( $attr['fetchpriority'] ) . '"' : '',
 		esc_attr( isset( $attr['class'] ) ? $attr['class'] : '' )
 	);
 }

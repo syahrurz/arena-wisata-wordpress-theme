@@ -23,6 +23,13 @@ function fc_import_demo() {
 	if ( ! get_option( 'permalink_structure' ) ) {
 		update_option( 'permalink_structure', '/%postname%/' );
 		$GLOBALS['wp_rewrite']->init(); // Supaya link menu di bawah langsung memakai format URL baru.
+
+		// WordPress hanya membuat aturan URL tipe konten/taksonomi bila URL rapi sudah aktif saat
+		// didaftarkan (atau di admin). Saat aktivasi lewat WP-CLI, daftarkan ulang agar /pelatihan/ tidak 404.
+		get_post_type_object( 'pelatihan' )->add_rewrite_rules();
+		foreach ( get_object_taxonomies( 'pelatihan', 'objects' ) as $fc_tax ) {
+			$fc_tax->add_rewrite_rules();
+		}
 	}
 
 	fc_demo_pelatihan();
