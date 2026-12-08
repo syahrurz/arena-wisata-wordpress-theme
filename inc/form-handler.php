@@ -57,10 +57,10 @@ function fc_form_messages() {
 		'required' => __( '%1$s wajib diisi.', 'fresh-consultant' ),
 		'choose'   => __( 'Pilih %1$s terlebih dahulu.', 'fresh-consultant' ),
 		'min'      => __( '%1$s minimal %2$d karakter.', 'fresh-consultant' ),
-		'long'     => __( '%1$s terlalu panjang (maksimal %2$d karakter).', 'fresh-consultant' ),
-		'name'     => __( '%1$s hanya boleh berisi huruf, spasi, titik, apostrof, atau tanda hubung.', 'fresh-consultant' ),
+		'long'     => __( '%1$s terlalu panjang.', 'fresh-consultant' ),
+		'name'     => __( '%1$s hanya boleh berisi huruf, spasi, titik, koma, apostrof atau tanda hubung.', 'fresh-consultant' ),
 		'email'    => __( 'Format email belum benar. Contoh: nama@perusahaan.com', 'fresh-consultant' ),
-		'phone'    => __( 'No Hp harus 9–15 digit angka. Contoh: 081234567890', 'fresh-consultant' ),
+		'phone'    => __( 'No HP harus 9–15 digit angka. Contoh: 081234567890', 'fresh-consultant' ),
 		'number'   => __( '%1$s harus berupa angka 1 sampai 1000.', 'fresh-consultant' ),
 		'date'     => __( 'Format tanggal tidak valid.', 'fresh-consultant' ),
 		'past'     => __( '%1$s tidak boleh sebelum hari ini.', 'fresh-consultant' ),
@@ -99,7 +99,7 @@ function fc_validate_registration( array $raw ) {
 			$errors[ $name ] = sprintf( $msg['long'], $label, $max );
 		} elseif ( $min && mb_strlen( $value ) < $min ) {
 			$errors[ $name ] = sprintf( $msg['min'], $label, $min );
-		} elseif ( 'name' === $type && ! preg_match( "/^[\p{L}\s.'-]+$/u", $value ) ) {
+		} elseif ( 'name' === $type && ! preg_match( "/^[\p{L}\s.,'-]+$/u", $value ) ) {
 			$errors[ $name ] = sprintf( $msg['name'], $label );
 		} elseif ( 'email' === $type && ! is_email( $value ) ) {
 			$errors[ $name ] = $msg['email'];
@@ -133,10 +133,10 @@ function fc_handle_registration() {
 	};
 
 	if ( ! isset( $_POST['fc_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['fc_nonce'] ), 'fc_daftar' ) ) {
-		$fail( __( 'Sesi halaman sudah kedaluwarsa. Muat ulang halaman lalu kirim lagi.', 'fresh-consultant' ), array(), 403 );
+		$fail( __( 'Sesi kedaluwarsa. Muat ulang halaman lalu coba lagi.', 'fresh-consultant' ), array(), 403 );
 	}
 
-	$success = __( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda dalam 1×24 jam kerja.', 'fresh-consultant' );
+	$success = __( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda dalam 1×24 jam.', 'fresh-consultant' );
 
 	// Honeypot: kolom tersembunyi ini hanya diisi bot. Balas "berhasil" agar bot tidak mencoba lagi.
 	if ( ! empty( $_POST['website'] ) ) {
@@ -146,7 +146,7 @@ function fc_handle_registration() {
 
 	list( $data, $errors ) = fc_validate_registration( wp_unslash( $_POST ) );
 	if ( $errors ) {
-		$fail( __( 'Ada isian yang belum benar. Periksa kolom yang ditandai merah.', 'fresh-consultant' ), $errors, 422 );
+		$fail( __( 'Periksa kembali isian yang ditandai.', 'fresh-consultant' ), $errors, 422 );
 	}
 
 	$post_id = wp_insert_post( array(
@@ -155,7 +155,7 @@ function fc_handle_registration() {
 		'post_title'  => $data['nama'] . ' — ' . $data['perusahaan'],
 	), true );
 	if ( is_wp_error( $post_id ) ) {
-		$fail( __( 'Pendaftaran gagal disimpan. Silakan coba lagi beberapa saat lagi.', 'fresh-consultant' ), array(), 500 );
+		$fail( __( 'Pendaftaran gagal disimpan. Silakan coba lagi nanti.', 'fresh-consultant' ), array(), 500 );
 	}
 	foreach ( $data as $key => $value ) {
 		update_post_meta( $post_id, '_fc_' . $key, $value );
@@ -198,9 +198,9 @@ function fc_form_hidden_fields( $form ) {
 function fc_form_status() {
 	$status = isset( $_GET['fc_status'] ) ? sanitize_key( $_GET['fc_status'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- hanya untuk tampilan.
 	if ( 'success' === $status ) {
-		printf( '<p class="notice notice--success" id="form-status" role="status">%s</p>', esc_html__( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda dalam 1×24 jam kerja.', 'fresh-consultant' ) );
+		printf( '<p class="notice notice--success" id="form-status" role="status">%s</p>', esc_html__( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda dalam 1×24 jam.', 'fresh-consultant' ) );
 	} elseif ( 'error' === $status ) {
-		printf( '<p class="notice notice--error" id="form-status" role="alert">%s</p>', esc_html__( 'Pendaftaran belum terkirim. Pastikan semua kolom terisi dengan benar lalu kirim lagi.', 'fresh-consultant' ) );
+		printf( '<p class="notice notice--error" id="form-status" role="alert">%s</p>', esc_html__( 'Pendaftaran gagal. Pastikan semua kolom wajib terisi dengan benar.', 'fresh-consultant' ) );
 	}
 }
 

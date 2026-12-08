@@ -86,9 +86,11 @@ $fc_email = fc_opt( 'email' );
 	</div>
 </footer>
 
-<button type="button" class="to-top" id="to-top" aria-label="<?php esc_attr_e( 'Kembali ke atas', 'fresh-consultant' ); ?>" hidden>
+<button type="button" class="to-top" id="to-top" aria-label="<?php esc_attr_e( 'Kembali ke atas', 'fresh-consultant' ); ?>">
 	<?php echo fc_icon( 'chevron', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 </button>
+
+<div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
 
 <?php wp_footer(); ?>
 </body>

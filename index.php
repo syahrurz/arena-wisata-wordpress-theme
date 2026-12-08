@@ -40,16 +40,16 @@ get_header();
 		<?php if ( have_posts() ) : ?>
 			<div class="post-list">
 				<?php while ( have_posts() ) : the_post(); ?>
-					<article id="post-<?php the_ID(); ?>" <?php post_class( 'post-item' ); ?>>
+					<article id="post-<?php the_ID(); ?>" <?php post_class( 'post-item reveal' ); ?>>
 						<h2 class="post-item__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
-						<p class="post-item__date"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time></p>
+						<p class="card__meta"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time></p>
 						<?php the_excerpt(); ?>
 					</article>
 				<?php endwhile; ?>
 			</div>
-			<?php the_posts_pagination(); ?>
+			<?php the_posts_pagination( array( 'class' => 'pagination' ) ); ?>
 		<?php else : ?>
-			<p><?php esc_html_e( 'Belum ada konten.', 'fresh-consultant' ); ?></p>
+			<p class="empty-state"><?php esc_html_e( 'Belum ada konten.', 'fresh-consultant' ); ?></p>
 		<?php endif; ?>
 	<?php endif; ?>
 </div>

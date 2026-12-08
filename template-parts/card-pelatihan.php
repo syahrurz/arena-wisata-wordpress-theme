@@ -9,8 +9,8 @@ $fc_metode = fc_term( 'metode_pelatihan' );
 $fc_info   = array_filter( array( fc_term( 'kategori_pelatihan' ), fc_term( 'lokasi_pelatihan' ) ) );
 $fc_mulai  = fc_meta( 'tanggal_mulai' );
 ?>
-<article class="card">
-	<div class="card__media">
+<article class="card reveal">
+	<div class="card__media" style="view-transition-name: pelatihan-<?php the_ID(); ?>">
 		<?php echo fc_thumbnail( 'medium', array( 'class' => 'card__img' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php if ( $fc_metode ) : ?>
 			<span class="badge"><?php echo esc_html( $fc_metode ); ?></span>

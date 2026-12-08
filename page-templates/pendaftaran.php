@@ -55,7 +55,7 @@ $fc_total = count( $fc_steps );
 					<?php endfor; ?>
 				</div>
 				<p class="stepper__meta">
-					<span class="step-count">
+					<span class="step-count" aria-live="polite">
 						<?php
 						/* translators: 1: langkah sekarang, 2: total langkah */
 						printf( esc_html__( 'Langkah %1$d dari %2$d', 'fresh-consultant' ), 1, (int) $fc_total );
@@ -80,7 +80,7 @@ $fc_total = count( $fc_steps );
 				<?php endforeach; ?>
 
 				<div class="register__actions">
-					<button type="button" class="btn btn--outline btn--lg js-only" data-step-prev hidden>
+					<button type="button" class="btn btn--ghost js-only" data-step-prev hidden>
 						<?php echo fc_icon( 'left', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 						<?php esc_html_e( 'Kembali', 'fresh-consultant' ); ?>
 					</button>
@@ -88,9 +88,23 @@ $fc_total = count( $fc_steps );
 						<?php esc_html_e( 'Selanjutnya', 'fresh-consultant' ); ?>
 						<?php echo fc_icon( 'right', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					</button>
-					<button type="submit" class="btn btn--primary btn--lg" data-submit><?php esc_html_e( 'Kirim Pendaftaran', 'fresh-consultant' ); ?></button>
+					<button type="submit" class="btn btn--primary btn--lg" data-submit><span class="btn__label"><?php esc_html_e( 'Kirim Pendaftaran', 'fresh-consultant' ); ?></span></button>
 				</div>
 			</form>
+
+			<?php // Panel ini menggantikan form setelah pendaftaran terkirim lewat AJAX (lihat main.js). ?>
+			<div class="register__success" id="register-success" hidden>
+				<svg class="success-check" width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+					<circle class="success-check__ring" cx="44" cy="44" r="40" stroke="currentColor" stroke-width="4"/>
+					<path class="success-check__tick" d="M27 45l12 12 22-25" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+				<h2 class="register__heading" tabindex="-1"><?php esc_html_e( 'Pendaftaran terkirim', 'fresh-consultant' ); ?></h2>
+				<p class="register__success-msg"><?php esc_html_e( 'Terima kasih. Tim kami akan menghubungi Anda dalam 1×24 jam melalui email atau nomor HP yang Anda isi.', 'fresh-consultant' ); ?></p>
+				<div class="register__success-actions">
+					<button type="button" class="btn btn--outline btn--lg" data-again><?php esc_html_e( 'Daftarkan Pelatihan Lain', 'fresh-consultant' ); ?></button>
+					<a class="btn btn--primary btn--lg" href="<?php echo esc_url( get_post_type_archive_link( 'pelatihan' ) ); ?>"><?php esc_html_e( 'Lihat Program Pelatihan', 'fresh-consultant' ); ?></a>
+				</div>
+			</div>
 		</div>
 	</div>
 </section>

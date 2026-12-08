@@ -48,20 +48,22 @@ add_action( 'wp_enqueue_scripts', function () {
 		'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
 		'messages' => fc_form_messages(),
 		'text'     => array(
-			'stepOf'      => __( 'Langkah %1$d dari %2$d', 'fresh-consultant' ),
-			'sending'     => __( 'Mengirim…', 'fresh-consultant' ),
-			'fixTitle'    => __( 'Lengkapi isian', 'fresh-consultant' ),
+			'stepOf'       => __( 'Langkah %1$d dari %2$d', 'fresh-consultant' ),
+			/* translators: %d: nomor langkah */
+			'stepTitle'    => __( 'Langkah %d belum lengkap', 'fresh-consultant' ),
 			/* translators: %d: jumlah kolom yang belum benar */
-			'fixCount'    => __( 'Masih ada %d kolom yang kosong atau belum benar.', 'fresh-consultant' ),
-			'successTitle' => __( 'Pendaftaran terkirim', 'fresh-consultant' ),
-			'again'        => __( 'Kirim pendaftaran lain', 'fresh-consultant' ),
-			'draftTitle'   => __( 'Isian dipulihkan', 'fresh-consultant' ),
-			'draftText'    => __( 'Isian Anda sebelumnya sudah dikembalikan. Lanjutkan dari sini.', 'fresh-consultant' ),
-			'errorTitle'  => __( 'Gagal mengirim', 'fresh-consultant' ),
-			'network'     => __( 'Koneksi bermasalah. Periksa internet Anda lalu coba lagi.', 'fresh-consultant' ),
-			'openMenu'    => __( 'Buka menu', 'fresh-consultant' ),
-			'closeMenu'   => __( 'Tutup menu', 'fresh-consultant' ),
-			'close'       => __( 'Tutup notifikasi', 'fresh-consultant' ),
+			'stepCount'    => __( 'Masih ada %d kolom yang belum diisi atau belum benar di langkah ini.', 'fresh-consultant' ),
+			'fixTitle'     => __( 'Data belum lengkap', 'fresh-consultant' ),
+			/* translators: %d: jumlah kolom yang belum benar */
+			'fixCount'     => __( 'Masih ada %d kolom yang belum diisi atau belum benar.', 'fresh-consultant' ),
+			'successTitle' => __( 'Berhasil terkirim', 'fresh-consultant' ),
+			'draftTitle'   => __( 'Draft dipulihkan', 'fresh-consultant' ),
+			'draftText'    => __( 'Isian Anda sebelumnya sudah dikembalikan.', 'fresh-consultant' ),
+			'errorTitle'   => __( 'Pendaftaran gagal', 'fresh-consultant' ),
+			'network'      => __( 'Koneksi bermasalah. Silakan coba lagi.', 'fresh-consultant' ),
+			'openMenu'     => __( 'Buka menu', 'fresh-consultant' ),
+			'closeMenu'    => __( 'Tutup menu', 'fresh-consultant' ),
+			'close'        => __( 'Tutup notifikasi', 'fresh-consultant' ),
 		),
 	) );
 } );

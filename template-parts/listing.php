@@ -72,16 +72,17 @@ if ( isset( $fc_sections[ $fc_jenis ] ) ) {
 	$fc_sections = array( $fc_jenis => $fc_sections[ $fc_jenis ] );
 }
 
-$fc_action     = $fc_term_page ? get_term_link( $fc_term_page ) : get_post_type_archive_link( 'pelatihan' );
+$fc_action     = $fc_term_page ? get_term_link( $fc_term_page ) : ( is_front_page() ? home_url( '/' ) : get_post_type_archive_link( 'pelatihan' ) );
 $fc_hero_image = fc_opt( 'hero_image' ) ? fc_opt( 'hero_image' ) : FC_URI . '/assets/img/training.jpg';
-$fc_heading    = $fc_term_page ? $fc_term_page->name : fc_opt( 'hero_title' );
+// Ada filter aktif? Tampilkan tautan "Reset filter".
+$fc_has_filter = $fc_q || $fc_jenis || $fc_urut || array_filter( array_map( $fc_get, array_keys( $fc_taxonomies ) ) );
 ?>
 
 <section class="hero" aria-labelledby="hero-title">
 	<img class="hero__bg" src="<?php echo esc_url( $fc_hero_image ); ?>" alt="" width="1440" height="650" fetchpriority="high">
 	<div class="container hero__content">
-		<p class="hero__eyebrow"><?php echo esc_html( fc_opt( 'hero_eyebrow' ) ); ?></p>
-		<h1 class="hero__title" id="hero-title"><?php echo esc_html( $fc_heading ); ?></h1>
+		<p class="hero__eyebrow"><?php echo esc_html( $fc_term_page ? $fc_term_page->name : fc_opt( 'hero_eyebrow' ) ); ?></p>
+		<h1 class="hero__title" id="hero-title"><?php echo esc_html( fc_opt( 'hero_title' ) ); ?></h1>
 	</div>
 </section>
 
@@ -89,9 +90,9 @@ $fc_heading    = $fc_term_page ? $fc_term_page->name : fc_opt( 'hero_title' );
 	<form class="container filters__form" action="<?php echo esc_url( $fc_action ); ?>" method="get" role="search">
 		<div class="filters__search">
 			<label class="screen-reader-text" for="fc-q"><?php esc_html_e( 'Cari pelatihan', 'fresh-consultant' ); ?></label>
-			<?php echo fc_icon( 'search', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php echo fc_icon( 'search', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<input type="search" id="fc-q" name="q" value="<?php echo esc_attr( $fc_q ); ?>" placeholder="<?php esc_attr_e( 'Cari pelatihan atau kompetensi…', 'fresh-consultant' ); ?>">
-			<button type="submit" class="btn btn--primary"><?php esc_html_e( 'Cari Pelatihan', 'fresh-consultant' ); ?></button>
+			<button type="submit" class="btn btn--primary btn--lg"><?php esc_html_e( 'Cari Pelatihan', 'fresh-consultant' ); ?></button>
 		</div>
 
 		<div class="filters__selects">
@@ -107,6 +108,9 @@ $fc_heading    = $fc_term_page ? $fc_term_page->name : fc_opt( 'hero_title' );
 					<?php echo fc_icon( 'chevron', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				</label>
 			<?php endforeach; ?>
+			<?php if ( $fc_has_filter ) : ?>
+				<a class="filters__reset" href="<?php echo esc_url( $fc_action ); ?>"><?php esc_html_e( 'Reset filter', 'fresh-consultant' ); ?></a>
+			<?php endif; ?>
 			<noscript><button type="submit" class="btn btn--outline"><?php esc_html_e( 'Terapkan', 'fresh-consultant' ); ?></button></noscript>
 		</div>
 	</form>
@@ -127,7 +131,7 @@ $fc_heading    = $fc_term_page ? $fc_term_page->name : fc_opt( 'hero_title' );
 	?>
 	<section class="programs programs--<?php echo esc_attr( $fc_key ); ?>" id="<?php echo esc_attr( $fc_key ); ?>" aria-labelledby="<?php echo esc_attr( $fc_key ); ?>-title">
 		<div class="container">
-			<h2 class="section-title" id="<?php echo esc_attr( $fc_key ); ?>-title"><?php echo esc_html( $fc_title ); ?></h2>
+			<h2 class="section-title reveal" id="<?php echo esc_attr( $fc_key ); ?>-title"><?php echo esc_html( $fc_title ); ?></h2>
 
 			<?php if ( $fc_query->have_posts() ) : ?>
 				<div class="card-grid">
@@ -157,7 +161,12 @@ $fc_heading    = $fc_term_page ? $fc_term_page->name : fc_opt( 'hero_title' );
 					</nav>
 				<?php endif; ?>
 			<?php else : ?>
-				<p class="empty-state"><?php esc_html_e( 'Belum ada pelatihan yang cocok dengan pencarian atau filter Anda.', 'fresh-consultant' ); ?></p>
+				<div class="empty-state">
+					<p><?php esc_html_e( 'Belum ada pelatihan yang cocok. Coba kata kunci lain atau reset filter.', 'fresh-consultant' ); ?></p>
+					<?php if ( $fc_has_filter ) : ?>
+						<a class="btn btn--outline" href="<?php echo esc_url( $fc_action ); ?>"><?php esc_html_e( 'Reset filter', 'fresh-consultant' ); ?></a>
+					<?php endif; ?>
+				</div>
 			<?php endif; ?>
 		</div>
 	</section>

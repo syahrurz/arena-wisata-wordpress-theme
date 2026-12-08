@@ -167,8 +167,11 @@
 			a.classList.toggle( 'is-active', on );
 			if ( on ) {
 				a.setAttribute( 'aria-current', 'true' );
-				// Di ponsel daftar tab bisa digeser; pastikan tab aktif terlihat.
-				a.parentElement.parentElement.scrollLeft = a.offsetLeft - 24;
+				// Di ponsel daftar tab bisa digeser; geser halus agar tab aktif terlihat.
+				var list = a.parentElement.parentElement;
+				if ( list.scrollWidth > list.clientWidth ) {
+					list.scrollTo( { left: a.offsetLeft - 24, behavior: reduceMotion ? 'auto' : 'smooth' } );
+				}
 			} else {
 				a.removeAttribute( 'aria-current' );
 			}
@@ -182,7 +185,7 @@
 					activateTab( entry.target.id );
 				}
 			} );
-		}, { rootMargin: '-25% 0px -65% 0px' } );
+		}, { rootMargin: '-35% 0px -60% 0px' } );
 
 		tabLinks.forEach( function ( a ) {
 			var section = document.querySelector( a.getAttribute( 'href' ) );
@@ -209,40 +212,58 @@
 	/* ------------------------------------------------------------------
 	 * 3. Notifikasi (toast)
 	 * ---------------------------------------------------------------- */
-	var toastRegion;
+	var toastRegion = document.getElementById( 'toast-region' );
+	var toastIcons = {
+		success: '<path d="M21.8 10A10 10 0 1 1 17 3.3"/><path d="m9 11 3 3L22 4"/>',
+		other: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>'
+	};
 
+	/** Tampilkan notifikasi. Hilang sendiri (error 7 detik, lainnya 5 detik), berhenti selama disorot mouse. */
 	function toast( type, title, message ) {
 		if ( ! toastRegion ) {
-			toastRegion = document.createElement( 'div' );
-			toastRegion.className = 'toast-region';
-			body.appendChild( toastRegion );
+			return;
 		}
-		// Notifikasi dengan judul sama diganti, bukan ditumpuk.
+		// Notifikasi dengan judul sama diganti, bukan ditumpuk; notifikasi sukses menghapus error lama.
 		toastRegion.querySelectorAll( '.toast' ).forEach( function ( old ) {
-			if ( old.dataset.title === title || ( 'success' === type && old.classList.contains( 'toast--error' ) ) ) {
+			if ( old.querySelector( '.toast__title' ).textContent === title || ( 'success' === type && old.classList.contains( 'toast--error' ) ) ) {
 				old.remove();
 			}
-			body.classList.toggle( 'has-toast', toastRegion.children.length > 0 );
 		} );
 
 		var el = document.createElement( 'div' );
 		el.className = 'toast toast--' + type;
-		el.dataset.title = title;
 		el.setAttribute( 'role', 'error' === type ? 'alert' : 'status' );
-		el.innerHTML = '<div class="toast__body"><p class="toast__title"></p><p class="toast__text"></p></div>' +
-			'<button type="button" class="toast__close"><span aria-hidden="true">&times;</span></button>';
+		el.innerHTML = '<svg class="toast__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+			( 'success' === type ? toastIcons.success : toastIcons.other ) + '</svg>' +
+			'<div><p class="toast__title"></p><p class="toast__msg"></p></div>' +
+			'<button type="button" class="toast__close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
 		el.querySelector( '.toast__title' ).textContent = title;
-		el.querySelector( '.toast__text' ).textContent = message;
+		el.querySelector( '.toast__msg' ).textContent = message;
 		el.querySelector( '.toast__close' ).setAttribute( 'aria-label', T.close );
-		function close() {
-			el.remove();
-			// Tombol "ke atas" disembunyikan selama notifikasi tampil di pojok yang sama.
-			body.classList.toggle( 'has-toast', toastRegion.children.length > 0 );
-		}
-		el.querySelector( '.toast__close' ).addEventListener( 'click', close );
 		toastRegion.appendChild( el );
+		// Tombol "ke atas" disembunyikan selama notifikasi tampil di pojok yang sama.
 		body.classList.add( 'has-toast' );
-		setTimeout( close, 'error' === type ? 9000 : 6000 );
+
+		var timer;
+		function remove() {
+			clearTimeout( timer );
+			el.classList.add( 'is-leaving' );
+			setTimeout( function () {
+				el.remove();
+				if ( ! toastRegion.children.length ) {
+					body.classList.remove( 'has-toast' );
+				}
+			}, 200 );
+		}
+		function start() {
+			timer = setTimeout( remove, 'error' === type ? 7000 : 5000 );
+		}
+		el.querySelector( '.toast__close' ).addEventListener( 'click', remove );
+		el.addEventListener( 'mouseenter', function () {
+			clearTimeout( timer );
+		} );
+		el.addEventListener( 'mouseleave', start );
+		start();
 	}
 
 	/* ------------------------------------------------------------------
@@ -273,7 +294,7 @@
 		}
 		switch ( rule ) {
 			case 'name':
-				return /^[\p{L}\s.'-]+$/u.test( v ) ? '' : fmt( M.name, label );
+				return /^[\p{L}\s.,'-]+$/u.test( v ) ? '' : fmt( M.name, label );
 			case 'email':
 				return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test( v ) ? '' : M.email;
 			case 'phone':
@@ -308,6 +329,30 @@
 		} );
 	}
 
+	/** Kolom yang salah bergetar sebentar supaya mudah terlihat. */
+	function shake( fields ) {
+		if ( reduceMotion ) {
+			return;
+		}
+		fields.forEach( function ( el ) {
+			var field = el.closest( '.field' );
+			field.classList.remove( 'is-shake' );
+			void field.offsetWidth; // Paksa browser menghitung ulang agar animasi bisa diulang.
+			field.classList.add( 'is-shake' );
+		} );
+	}
+
+	// Panel sukses halaman pendaftaran: tombol "Daftarkan Pelatihan Lain" menampilkan form lagi.
+	var again = document.querySelector( '[data-again]' );
+	if ( again ) {
+		again.addEventListener( 'click', function () {
+			var card = again.closest( '.register__card' );
+			card.classList.remove( 'is-done' );
+			document.getElementById( 'register-success' ).hidden = true;
+			card.querySelector( '.input' ).focus();
+		} );
+	}
+
 	document.querySelectorAll( '.js-form' ).forEach( function ( form ) {
 		var fields = Array.prototype.slice.call( form.querySelectorAll( '[data-rule]' ) );
 		var steps = Array.prototype.slice.call( form.querySelectorAll( '.step' ) );
@@ -323,6 +368,7 @@
 		}
 
 		function showStep( index, focus ) {
+			form.classList.toggle( 'is-back', index < current ); // Arah animasi: maju dari kanan, kembali dari kiri.
 			current = index;
 			steps.forEach( function ( step, i ) {
 				step.hidden = i !== index;
@@ -336,16 +382,13 @@
 			nextBtn.hidden = index === steps.length - 1;
 			submitBtn.hidden = index !== steps.length - 1;
 			if ( focus ) {
-				var top = form.getBoundingClientRect().top;
-				if ( top < 0 ) {
-					form.scrollIntoView( { block: 'start' } );
-				}
 				fieldsOf( index )[ 0 ].focus( { preventScroll: true } );
+				form.scrollIntoView( { behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' } );
 			}
 		}
 
 		/** Tampilkan error, buka langkahnya, fokus ke kolom pertama yang salah. */
-		function reportInvalid( invalid ) {
+		function reportInvalid( invalid, title, message ) {
 			if ( isSteps ) {
 				var stepIndex = steps.indexOf( invalid[ 0 ].closest( '.step' ) );
 				if ( stepIndex !== current ) {
@@ -353,7 +396,8 @@
 				}
 			}
 			invalid[ 0 ].focus();
-			toast( 'error', T.fixTitle, fmt( T.fixCount, invalid.length ) );
+			shake( invalid );
+			toast( 'error', title, message );
 		}
 
 		if ( isSteps ) {
@@ -362,7 +406,7 @@
 			nextBtn.addEventListener( 'click', function () {
 				var invalid = validate( fieldsOf( current ) );
 				if ( invalid.length ) {
-					reportInvalid( invalid );
+					reportInvalid( invalid, fmt( T.stepTitle, current + 1 ), fmt( T.stepCount, invalid.length ) );
 				} else {
 					showStep( current + 1, true );
 				}
@@ -437,102 +481,99 @@
 			} );
 		} );
 
+		/** Berhasil: form dikosongkan; halaman pendaftaran menampilkan panel sukses, form samping cukup notifikasi. */
+		function showSuccess( message ) {
+			form.reset();
+			fields.forEach( function ( el ) {
+				showError( el, '' );
+			} );
+			var card = form.closest( '.register__card' );
+			var panel = document.getElementById( 'register-success' );
+			if ( isSteps && card && panel ) {
+				clearDraft();
+				showStep( 0 );
+				card.classList.add( 'is-done' );
+				panel.hidden = false;
+				card.scrollIntoView( { behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' } );
+				panel.querySelector( '.register__heading' ).focus( { preventScroll: true } );
+			} else {
+				toast( 'success', T.successTitle, message );
+			}
+		}
+
 		form.addEventListener( 'submit', function ( e ) {
 			e.preventDefault();
+			if ( 'true' === submitBtn.getAttribute( 'aria-busy' ) ) {
+				return; // Masih mengirim: abaikan klik berulang.
+			}
 			var invalid = validate( fields );
 			if ( invalid.length ) {
-				reportInvalid( invalid );
+				reportInvalid( invalid, T.fixTitle, fmt( T.fixCount, invalid.length ) );
 				return;
 			}
 
-			var label = submitBtn.innerHTML;
-			submitBtn.disabled = true;
-			submitBtn.textContent = T.sending;
-			form.setAttribute( 'aria-busy', 'true' );
+			submitBtn.setAttribute( 'aria-busy', 'true' ); // Tombol menampilkan putaran loading (lihat CSS).
 
 			fetch( data.ajaxUrl, { method: 'POST', body: new FormData( form ), credentials: 'same-origin' } )
 				.then( function ( res ) {
-					return res.json();
+					return res.json().catch( function () {
+						return { success: false, data: {} };
+					} );
 				} )
 				.then( function ( json ) {
+					var payload = json.data || {};
 					if ( json.success ) {
-						showSuccess( json.data.message );
+						showSuccess( payload.message );
 						return;
 					}
-					var errors = ( json.data && json.data.errors ) || {};
+					var errors = payload.errors || {};
 					var bad = fields.filter( function ( el ) {
 						showError( el, errors[ el.name ] || '' );
 						return !! errors[ el.name ];
 					} );
 					if ( bad.length ) {
-						reportInvalid( bad );
-					} else {
-						toast( 'error', T.errorTitle, ( json.data && json.data.message ) || T.network );
+						if ( isSteps ) {
+							showStep( steps.indexOf( bad[ 0 ].closest( '.step' ) ) );
+						}
+						bad[ 0 ].focus();
 					}
+					toast( 'error', T.errorTitle, payload.message || T.network );
 				} )
 				.catch( function () {
 					toast( 'error', T.errorTitle, T.network );
 				} )
 				.then( function () {
-					submitBtn.disabled = false;
-					submitBtn.innerHTML = label;
-					form.removeAttribute( 'aria-busy' );
+					submitBtn.removeAttribute( 'aria-busy' );
 				} );
 		} );
-
-		/** Ganti isi form dengan pesan sukses dan tombol untuk mengisi lagi. */
-		function showSuccess( message ) {
-			var panel = document.createElement( 'div' );
-			panel.className = 'form-success';
-			panel.setAttribute( 'role', 'status' );
-			panel.setAttribute( 'tabindex', '-1' );
-			panel.innerHTML = '<span class="form-success__icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>' +
-				'<h3 class="form-success__title"></h3><p class="form-success__text"></p>' +
-				'<button type="button" class="btn btn--outline"></button>';
-			panel.querySelector( '.form-success__title' ).textContent = T.successTitle;
-			panel.querySelector( '.form-success__text' ).textContent = message;
-			panel.querySelector( 'button' ).textContent = T.again;
-			panel.querySelector( 'button' ).addEventListener( 'click', function () {
-				form.reset();
-				fields.forEach( function ( el ) {
-					showError( el, '' );
-				} );
-				panel.remove();
-				form.hidden = false;
-				if ( isSteps ) {
-					showStep( 0 );
-				}
-				fields[ 0 ].focus();
-			} );
-
-			clearDraft();
-			form.hidden = true;
-			form.parentNode.insertBefore( panel, form.nextSibling );
-			panel.focus();
-			toast( 'success', T.successTitle, message );
-		}
 	} );
 
 	/* ------------------------------------------------------------------
 	 * 5. Efek muncul saat di-scroll
 	 * ---------------------------------------------------------------- */
-	if ( 'IntersectionObserver' in window && ! window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
-		var reveal = new IntersectionObserver( function ( entries ) {
+	var reveals = document.querySelectorAll( '.reveal' );
+	if ( 'IntersectionObserver' in window && ! reduceMotion ) {
+		var delays = [ 0, 60, 100 ]; // Kartu dalam satu baris (3 kolom) muncul berurutan, jedanya sengaja tidak sama.
+		var revealer = new IntersectionObserver( function ( entries ) {
 			entries.forEach( function ( entry ) {
-				if ( entry.isIntersecting ) {
-					entry.target.classList.add( 'is-visible' );
-					reveal.unobserve( entry.target );
+				if ( ! entry.isIntersecting ) {
+					return;
 				}
+				var el = entry.target;
+				var grid = el.parentNode.classList.contains( 'card-grid' ) ? el.parentNode : null;
+				if ( grid ) {
+					el.style.transitionDelay = delays[ Array.prototype.indexOf.call( grid.children, el ) % 3 ] + 'ms';
+				}
+				el.classList.add( 'is-visible' );
+				revealer.unobserve( el );
 			} );
 		}, { rootMargin: '0px 0px -8% 0px' } );
-
-		document.querySelectorAll( '.card, .detail-section, .section-title' ).forEach( function ( el ) {
-			// Elemen yang sudah terlihat saat halaman dibuka tidak dianimasikan.
-			if ( el.getBoundingClientRect().top < window.innerHeight ) {
-				return;
-			}
-			el.classList.add( 'reveal' );
-			reveal.observe( el );
+		reveals.forEach( function ( el ) {
+			revealer.observe( el );
+		} );
+	} else {
+		reveals.forEach( function ( el ) {
+			el.classList.add( 'is-visible' );
 		} );
 	}
 }() );

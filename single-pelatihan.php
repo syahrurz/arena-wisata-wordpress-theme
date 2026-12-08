@@ -45,6 +45,9 @@ while ( have_posts() ) :
 	}
 	?>
 
+	<?php // Garis biru tipis di atas layar yang memanjang mengikuti posisi baca (CSS saja). ?>
+	<div class="read-progress" aria-hidden="true"></div>
+
 	<article <?php post_class( 'pelatihan-detail' ); ?>>
 		<header class="detail-hero">
 			<div class="container detail-hero__inner">
@@ -52,13 +55,13 @@ while ( have_posts() ) :
 					<h1 class="detail-hero__title"><?php the_title(); ?></h1>
 					<?php if ( fc_meta( 'sertifikat' ) ) : ?>
 						<p class="detail-hero__badge">
-							<?php echo fc_icon( 'check', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							<?php echo fc_icon( 'check', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<?php echo esc_html( fc_meta( 'sertifikat' ) ); ?>
 						</p>
 					<?php endif; ?>
-					<a class="btn btn--primary" href="<?php echo esc_url( fc_register_url( get_the_title() ) ); ?>"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></a>
+					<a class="btn btn--primary btn--lg" href="#form-daftar"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></a>
 				</div>
-				<div class="detail-hero__media">
+				<div class="detail-hero__media" style="view-transition-name: pelatihan-<?php the_ID(); ?>">
 					<?php echo fc_thumbnail( 'large', array( 'class' => 'detail-hero__img', 'loading' => 'eager', 'fetchpriority' => 'high' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				</div>
 			</div>
@@ -84,20 +87,20 @@ while ( have_posts() ) :
 
 		<div class="container detail-layout">
 			<div class="detail-main">
-				<section class="detail-section" id="overview" aria-labelledby="overview-title">
+				<section class="detail-section reveal" id="overview" aria-labelledby="overview-title">
 					<h2 class="detail-section__title" id="overview-title"><?php esc_html_e( 'Tentang Pelatihan', 'fresh-consultant' ); ?></h2>
 					<div class="prose"><?php the_content(); ?></div>
 				</section>
 
 				<?php if ( $fc_modul ) : ?>
-					<section class="detail-section" id="kurikulum" aria-labelledby="kurikulum-title">
+					<section class="detail-section reveal" id="kurikulum" aria-labelledby="kurikulum-title">
 						<h2 class="detail-section__title" id="kurikulum-title"><?php esc_html_e( 'Modul yang Dipelajari', 'fresh-consultant' ); ?></h2>
 						<?php foreach ( $fc_modul as $fc_group => $fc_items ) : ?>
 							<details class="accordion" open>
-								<summary class="accordion__trigger"><?php echo esc_html( $fc_group ); ?> <?php echo fc_icon( 'chevron', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></summary>
+								<summary class="accordion__trigger"><?php echo esc_html( $fc_group ); ?> <?php echo fc_icon( 'chevron', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></summary>
 								<ul class="check-list">
 									<?php foreach ( $fc_items as $fc_item ) : ?>
-										<li><?php echo fc_icon( 'check', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?> <?php echo esc_html( $fc_item ); ?></li>
+										<li><?php echo fc_icon( 'check', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $fc_item ); ?></span></li>
 									<?php endforeach; ?>
 								</ul>
 							</details>
@@ -107,11 +110,11 @@ while ( have_posts() ) :
 
 				<?php foreach ( $fc_lists as $fc_id => list( , $fc_title, $fc_items ) ) : ?>
 					<?php if ( $fc_items ) : ?>
-						<section class="detail-section" id="<?php echo esc_attr( $fc_id ); ?>" aria-labelledby="<?php echo esc_attr( $fc_id ); ?>-title">
+						<section class="detail-section reveal" id="<?php echo esc_attr( $fc_id ); ?>" aria-labelledby="<?php echo esc_attr( $fc_id ); ?>-title">
 							<h2 class="detail-section__title" id="<?php echo esc_attr( $fc_id ); ?>-title"><?php echo esc_html( $fc_title ); ?></h2>
 							<ul class="check-list check-list--boxed">
 								<?php foreach ( $fc_items as $fc_item ) : ?>
-									<li><?php echo fc_icon( 'check', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?> <?php echo esc_html( $fc_item ); ?></li>
+									<li><?php echo fc_icon( 'check', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $fc_item ); ?></span></li>
 								<?php endforeach; ?>
 							</ul>
 						</section>
@@ -119,7 +122,7 @@ while ( have_posts() ) :
 				<?php endforeach; ?>
 
 				<?php if ( $fc_jadwal ) : ?>
-					<section class="detail-section" id="jadwal" aria-labelledby="jadwal-title">
+					<section class="detail-section reveal" id="jadwal" aria-labelledby="jadwal-title">
 						<h2 class="detail-section__title" id="jadwal-title"><?php esc_html_e( 'Jadwal Pelatihan Tersedia', 'fresh-consultant' ); ?></h2>
 						<table class="schedule">
 							<thead>
@@ -132,7 +135,7 @@ while ( have_posts() ) :
 							<tbody>
 								<?php foreach ( $fc_jadwal as list( $fc_tanggal, $fc_tempat, $fc_kota ) ) : ?>
 									<tr>
-										<td data-label="<?php esc_attr_e( 'Tanggal', 'fresh-consultant' ); ?>"><?php echo esc_html( $fc_tanggal ); ?></td>
+										<td data-label="<?php esc_attr_e( 'Tanggal', 'fresh-consultant' ); ?>"><strong><?php echo esc_html( $fc_tanggal ); ?></strong></td>
 										<td data-label="<?php esc_attr_e( 'Tempat', 'fresh-consultant' ); ?>"><?php echo esc_html( $fc_tempat ); ?></td>
 										<td data-label="<?php esc_attr_e( 'Kota', 'fresh-consultant' ); ?>"><?php echo esc_html( $fc_kota ); ?></td>
 									</tr>
@@ -143,7 +146,7 @@ while ( have_posts() ) :
 				<?php endif; ?>
 			</div>
 
-			<aside class="detail-aside" aria-labelledby="quick-form-title">
+			<aside class="detail-aside" id="form-daftar" aria-labelledby="quick-form-title">
 				<form class="quick-form js-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" novalidate>
 					<h2 class="screen-reader-text" id="quick-form-title"><?php esc_html_e( 'Daftar pelatihan ini', 'fresh-consultant' ); ?></h2>
 					<?php fc_form_status(); ?>
@@ -161,7 +164,7 @@ while ( have_posts() ) :
 						get_template_part( 'template-parts/field', null, $fc_field + array( 'id' => 'sb-' . $fc_field['name'], 'required' => true ) );
 					}
 					?>
-					<button type="submit" class="btn btn--primary btn--block" data-submit><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></button>
+					<button type="submit" class="btn btn--primary btn--lg btn--block" data-submit><span class="btn__label"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></span></button>
 				</form>
 			</aside>
 		</div>
@@ -180,7 +183,7 @@ while ( have_posts() ) :
 		?>
 		<section class="related" aria-labelledby="related-title">
 			<div class="container">
-				<h2 class="section-title" id="related-title"><?php esc_html_e( 'Pelatihan yang Mungkin Anda Butuhkan', 'fresh-consultant' ); ?></h2>
+				<h2 class="section-title reveal" id="related-title"><?php esc_html_e( 'Pelatihan yang Mungkin Anda Butuhkan', 'fresh-consultant' ); ?></h2>
 				<div class="card-grid">
 					<?php
 					while ( $fc_related->have_posts() ) {
